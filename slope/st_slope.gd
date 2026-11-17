@@ -271,7 +271,7 @@ func _update_slope() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(slope_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(slope_material, slope_modulate))
 	
 	for point_idx: int in _curve_segments:
 		var uv_0: Vector2 = STUtils.get_rotated_uv(
@@ -363,7 +363,7 @@ func _update_sides() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(sides_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(sides_material, sides_modulate))
 	
 	for side_idx: int in 2:
 		var slope_points: PackedVector3Array = _slope_left if side_idx == 0 else _slope_right
@@ -508,7 +508,7 @@ func _update_front() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(front_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(front_material, front_modulate))
 	
 	if materials.sides_enabled:
 		STUtils.add_quad(
@@ -594,7 +594,7 @@ func _update_back() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(back_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(back_material, back_modulate))
 	
 	var reverse_faces: bool = back_reverse_faces != data.geometry_flipped
 	
@@ -685,7 +685,7 @@ func _update_bottom() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(bottom_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(bottom_material, bottom_modulate))
 	
 	if data.geometry_flipped:
 		if materials.bottom_enabled:

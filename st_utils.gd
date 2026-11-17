@@ -219,6 +219,16 @@ static func get_material(type: ShaperTech.MaterialType, material: Material) -> M
 	return null
 
 
+static func get_modulated_material(material: Material, modulate: Color) -> Material:
+	if material == null or modulate == Color.WHITE or not (material is BaseMaterial3D):
+		return material
+	
+	var modulated_material: BaseMaterial3D = material.duplicate() as BaseMaterial3D
+	modulated_material.vertex_color_use_as_albedo = true
+	
+	return modulated_material
+
+
 static func get_reverse_faces(mode: ShaperTech.MaterialReverseFacesMode) -> bool:
 	return mode == ShaperTech.MaterialReverseFacesMode.ENABLED
 

@@ -227,7 +227,7 @@ func _update_top() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(top_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(top_material, top_modulate))
 	_surface_tool.set_color(top_modulate)
 	
 	for point_idx: int in range(0, _indices.size(), 3):
@@ -329,7 +329,7 @@ func _update_bottom() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(bottom_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(bottom_material, bottom_modulate))
 	_surface_tool.set_color(bottom_modulate)
 	
 	for point_idx: int in range(0, _indices.size(), 3):
@@ -427,7 +427,7 @@ func _update_sides() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(sides_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(sides_material, sides_modulate))
 	_surface_tool.set_color(sides_modulate)
 	
 	for point_idx: int in _points_size:

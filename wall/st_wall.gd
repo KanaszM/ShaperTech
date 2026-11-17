@@ -172,7 +172,7 @@ func _update_front() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(front_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(front_material, front_modulate))
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale
@@ -272,7 +272,7 @@ func _update_back() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(back_material)
+	_surface_tool.set_material(STUtils.get_modulated_material(back_material, back_modulate))
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale

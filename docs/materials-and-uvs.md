@@ -56,9 +56,13 @@ These settings generate UVs. They do not enable sampler repeat, edit a material'
 UV scale, or change its culling/transparency configuration. Configure the assigned
 material or shader to match the intended repeat behavior.
 
-`_modulate` is written as a vertex color and has no visible effect unless the
-assigned material reads vertex colors (e.g. `StandardMaterial3D` with
-`vertex_color_use_as_albedo = true`).
+`_modulate` is written as a vertex color. When a non-white `_modulate` is set and
+the resolved material is a `BaseMaterial3D` (e.g. `StandardMaterial3D`,
+`ORMMaterial3D`), the builder automatically works on a duplicate of that
+material with `vertex_color_use_as_albedo` enabled, so the tint takes effect
+without editing the material by hand. The original assigned material resource
+is left untouched. `ShaderMaterial` is not auto-patched: enable vertex-color
+reads in the shader yourself for `_modulate` to have an effect there.
 
 ## Tiling versus stretching
 
