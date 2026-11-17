@@ -311,9 +311,12 @@ static func add_triangle(
 	uv1: Vector2, v1: Vector3,
 	uv2: Vector2, v2: Vector3,
 	reverse_faces: bool,
+	modulate: Color = Color.WHITE,
 	) -> void:
 		if (v1 - v0).cross(v2 - v0).length_squared() == 0.0:
 			return
+		
+		st.set_color(modulate)
 		
 		if reverse_faces:
 			st.set_uv(uv2); st.add_vertex(v2)
@@ -347,9 +350,10 @@ static func add_quad(
 	uv2: Vector2, v2: Vector3,
 	uv3: Vector2, v3: Vector3,
 	reverse_faces: bool,
+	modulate: Color = Color.WHITE,
 	) -> void:
-		add_triangle(surface_tool, uv0, v0, uv1, v1, uv2, v2, reverse_faces)
-		add_triangle(surface_tool, uv0, v0, uv2, v2, uv3, v3, reverse_faces)
+		add_triangle(surface_tool, uv0, v0, uv1, v1, uv2, v2, reverse_faces, modulate)
+		add_triangle(surface_tool, uv0, v0, uv2, v2, uv3, v3, reverse_faces, modulate)
 
 
 static func get_triangle_area(p0: Vector2, p1: Vector2, p2: Vector2) -> float:

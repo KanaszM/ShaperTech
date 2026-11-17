@@ -213,6 +213,7 @@ func _update_top() -> void:
 	var top_tile_horizontal: bool = materials.get_top_tile_horizontal()
 	var top_tile_vertical: bool = materials.get_top_tile_vertical()
 	var top_texture_direction: Vector2 = materials.get_top_texture_direction()
+	var top_modulate: Color = materials.get_top_modulate()
 	var min_point: Vector2 = _points[0]
 	var max_point: Vector2 = _points[0]
 	
@@ -227,6 +228,7 @@ func _update_top() -> void:
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_surface_tool.set_material(top_material)
+	_surface_tool.set_color(top_modulate)
 	
 	for point_idx: int in range(0, _indices.size(), 3):
 		var i0: int = _indices[point_idx]
@@ -313,6 +315,7 @@ func _update_bottom() -> void:
 	var bottom_tile_horizontal: bool = materials.get_bottom_tile_horizontal()
 	var bottom_tile_vertical: bool = materials.get_bottom_tile_vertical()
 	var bottom_texture_direction: Vector2 = materials.get_bottom_texture_direction()
+	var bottom_modulate: Color = materials.get_bottom_modulate()
 	var min_point: Vector2 = _points[0]
 	var max_point: Vector2 = _points[0]
 	
@@ -327,6 +330,7 @@ func _update_bottom() -> void:
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_surface_tool.set_material(bottom_material)
+	_surface_tool.set_color(bottom_modulate)
 	
 	for point_idx: int in range(0, _indices.size(), 3):
 		var i0: int = _indices[point_idx]
@@ -408,6 +412,7 @@ func _update_sides() -> void:
 	var sides_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var sides_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var sides_texture_direction: Vector2 = materials.get_sides_texture_direction()
+	var sides_modulate: Color = materials.get_sides_modulate()
 	
 	match sides_reverse_faces_mode:
 		ShaperTech.MaterialReverseFacesMode.ENABLED:
@@ -423,6 +428,7 @@ func _update_sides() -> void:
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_surface_tool.set_material(sides_material)
+	_surface_tool.set_color(sides_modulate)
 	
 	for point_idx: int in _points_size:
 		var next_point_idx: int = (point_idx + 1) % _points_size

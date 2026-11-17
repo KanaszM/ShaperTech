@@ -265,6 +265,7 @@ func _update_slope() -> void:
 	var slope_tile_horizontal: bool = materials.get_slope_tile_horizontal()
 	var slope_tile_vertical: bool = materials.get_slope_tile_vertical()
 	var slope_texture_direction: Vector2 = materials.get_slope_texture_direction()
+	var slope_modulate: Color = materials.get_slope_modulate()
 	var slope_length_left: float = _slope_distances_left[-1]
 	var slope_length_right: float = _slope_distances_right[-1]
 	
@@ -322,7 +323,8 @@ func _update_slope() -> void:
 				uv_1, _slope_right[point_idx],
 				uv_2, _slope_right[point_idx + 1],
 				uv_3, _slope_left[point_idx + 1],
-				reverse_faces
+				reverse_faces,
+				slope_modulate
 				)
 		
 		if materials.slope_double_sided:
@@ -332,7 +334,8 @@ func _update_slope() -> void:
 				uv_1, _slope_right[point_idx],
 				uv_2, _slope_right[point_idx + 1],
 				uv_3, _slope_left[point_idx + 1],
-				not reverse_faces
+				not reverse_faces,
+				slope_modulate
 				)
 	
 	STUtils.finish_surface(_surface_tool, _array_mesh)
@@ -355,6 +358,7 @@ func _update_sides() -> void:
 	var sides_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var sides_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var sides_texture_direction: Vector2 = materials.get_sides_texture_direction()
+	var sides_modulate: Color = materials.get_sides_modulate()
 	var flat_height: float = data.geometry_height if data.geometry_flipped else 0.0
 	
 	_surface_tool.clear()
@@ -420,7 +424,8 @@ func _update_sides() -> void:
 					uv_1, flat_points[point_idx + 1],
 					uv_2, slope_points[point_idx + 1],
 					uv_3, slope_points[point_idx],
-					reverse_faces
+					reverse_faces,
+					sides_modulate
 					)
 			
 			if materials.sides_double_sided:
@@ -430,7 +435,8 @@ func _update_sides() -> void:
 					uv_1, flat_points[point_idx + 1],
 					uv_2, slope_points[point_idx + 1],
 					uv_3, slope_points[point_idx],
-					not reverse_faces
+					not reverse_faces,
+					sides_modulate
 					)
 	
 	STUtils.finish_surface(_surface_tool, _array_mesh)
@@ -452,6 +458,7 @@ func _update_front() -> void:
 	var front_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var front_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_sides_texture_direction()
+	var front_modulate: Color = materials.get_sides_modulate()
 	
 	var reverse_faces: bool = (
 		STUtils.get_reverse_faces(materials.get_sides_reverse_faces_mode())
@@ -510,7 +517,8 @@ func _update_front() -> void:
 			uv_1, _flat_right[0],
 			uv_2, _slope_right[0],
 			uv_3, _slope_left[0],
-			reverse_faces
+			reverse_faces,
+			front_modulate
 			)
 	
 	if materials.sides_double_sided:
@@ -520,7 +528,8 @@ func _update_front() -> void:
 			uv_1, _flat_right[0],
 			uv_2, _slope_right[0],
 			uv_3, _slope_left[0],
-			not reverse_faces
+			not reverse_faces,
+			front_modulate
 			)
 	
 	STUtils.finish_surface(_surface_tool, _array_mesh)
@@ -546,6 +555,7 @@ func _update_back() -> void:
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
+	var back_modulate: Color = materials.get_back_modulate()
 	
 	var uv_0: Vector2 = STUtils.get_rotated_uv(
 		Vector2(0.0, _flat_left[-1].y),
@@ -595,7 +605,8 @@ func _update_back() -> void:
 			uv_1, _flat_right[-1],
 			uv_2, _slope_right[-1],
 			uv_3, _slope_left[-1],
-			reverse_faces
+			reverse_faces,
+			back_modulate
 			)
 	
 	if materials.back_double_sided:
@@ -605,7 +616,8 @@ func _update_back() -> void:
 			uv_1, _flat_right[-1],
 			uv_2, _slope_right[-1],
 			uv_3, _slope_left[-1],
-			not reverse_faces
+			not reverse_faces,
+			back_modulate
 			)
 	
 	STUtils.finish_surface(_surface_tool, _array_mesh)
@@ -628,6 +640,7 @@ func _update_bottom() -> void:
 	var bottom_tile_horizontal: bool = materials.get_bottom_tile_horizontal()
 	var bottom_tile_vertical: bool = materials.get_bottom_tile_vertical()
 	var bottom_texture_direction: Vector2 = materials.get_bottom_texture_direction()
+	var bottom_modulate: Color = materials.get_bottom_modulate()
 	
 	var uv_0: Vector2 = STUtils.get_rotated_uv(
 		Vector2.ZERO,
@@ -681,14 +694,16 @@ func _update_bottom() -> void:
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
 				uv_1, _flat_right[0],
-				bottom_reverse_faces
+				bottom_reverse_faces,
+				bottom_modulate
 				)
 			STUtils.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_3, _flat_left[-1],
 				uv_2, _flat_right[-1],
-				bottom_reverse_faces
+				bottom_reverse_faces,
+				bottom_modulate
 				)
 		
 		if materials.bottom_double_sided:
@@ -697,14 +712,16 @@ func _update_bottom() -> void:
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
 				uv_1, _flat_right[0],
-				not bottom_reverse_faces
+				not bottom_reverse_faces,
+				bottom_modulate
 				)
 			STUtils.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_3, _flat_left[-1],
 				uv_2, _flat_right[-1],
-				not bottom_reverse_faces
+				not bottom_reverse_faces,
+				bottom_modulate
 				)
 	
 	else:
@@ -714,14 +731,16 @@ func _update_bottom() -> void:
 				uv_0, _flat_left[0],
 				uv_1, _flat_right[0],
 				uv_2, _flat_right[-1],
-				bottom_reverse_faces
+				bottom_reverse_faces,
+				bottom_modulate
 				)
 			STUtils.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
 				uv_3, _flat_left[-1],
-				bottom_reverse_faces
+				bottom_reverse_faces,
+				bottom_modulate
 				)
 		
 		if materials.bottom_double_sided:
@@ -730,14 +749,16 @@ func _update_bottom() -> void:
 				uv_0, _flat_left[0],
 				uv_1, _flat_right[0],
 				uv_2, _flat_right[-1],
-				not bottom_reverse_faces
+				not bottom_reverse_faces,
+				bottom_modulate
 				)
 			STUtils.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
 				uv_3, _flat_left[-1],
-				not bottom_reverse_faces
+				not bottom_reverse_faces,
+				bottom_modulate
 				)
 	
 	STUtils.finish_surface(_surface_tool, _array_mesh)

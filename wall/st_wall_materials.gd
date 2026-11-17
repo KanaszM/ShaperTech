@@ -11,6 +11,7 @@ class_name STWallMaterials extends Resource
 @export var front_tile_vertical: bool = true
 @export var front_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var front_rotation: float
+@export var front_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Back)
@@ -22,6 +23,7 @@ class_name STWallMaterials extends Resource
 @export var back_tile_vertical: bool = true
 @export var back_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var back_rotation: float
+@export var back_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Override)
@@ -35,6 +37,7 @@ class_name STWallMaterials extends Resource
 @export var override_tile_vertical: bool = true
 @export var override_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var override_rotation: float
+@export var override_modulate: Color = Color.WHITE
 #endregion
 
 #region Public Methods (Front)
@@ -64,6 +67,10 @@ func get_front_tile_vertical() -> bool:
 
 func get_front_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_front else front_texture_direction
+
+
+func get_front_modulate() -> Color:
+	return override_modulate if override_apply_to_front else front_modulate
 #endregion
 
 #region Public Methods (Back)
@@ -93,4 +100,8 @@ func get_back_tile_vertical() -> bool:
 
 func get_back_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_back else back_texture_direction
+
+
+func get_back_modulate() -> Color:
+	return override_modulate if override_apply_to_back else back_modulate
 #endregion

@@ -11,6 +11,7 @@ class_name STFloorMaterials extends Resource
 @export var top_tile_vertical: bool = true
 @export var top_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var top_rotation: float
+@export var top_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Bottom)
@@ -22,6 +23,7 @@ class_name STFloorMaterials extends Resource
 @export var bottom_tile_vertical: bool = true
 @export var bottom_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var bottom_rotation: float
+@export var bottom_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Override)
@@ -35,6 +37,7 @@ class_name STFloorMaterials extends Resource
 @export var override_tile_vertical: bool = true
 @export var override_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var override_rotation: float
+@export var override_modulate: Color = Color.WHITE
 #endregion
 
 #region Public Methods (Top)
@@ -64,6 +67,10 @@ func get_top_tile_vertical() -> bool:
 
 func get_top_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_top else top_texture_direction
+
+
+func get_top_modulate() -> Color:
+	return override_modulate if override_apply_to_top else top_modulate
 #endregion
 
 #region Public Methods (Bottom)
@@ -93,4 +100,8 @@ func get_bottom_tile_vertical() -> bool:
 
 func get_bottom_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_bottom else bottom_texture_direction
+
+
+func get_bottom_modulate() -> Color:
+	return override_modulate if override_apply_to_bottom else bottom_modulate
 #endregion

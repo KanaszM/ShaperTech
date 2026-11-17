@@ -167,6 +167,7 @@ func _update_front() -> void:
 	var front_tile_horizontal: bool = materials.get_front_tile_horizontal()
 	var front_tile_vertical: bool = materials.get_front_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_front_texture_direction()
+	var front_modulate: Color = materials.get_front_modulate()
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()
@@ -233,14 +234,16 @@ func _update_front() -> void:
 			uv_0, bottom_0,
 			uv_1, bottom_1,
 			uv_2, top_0,
-			front_reverse_faces
+			front_reverse_faces,
+			front_modulate
 			)
 		STUtils.add_triangle(
 			_surface_tool,
 			uv_0, bottom_0,
 			uv_2, top_0,
 			uv_3, top_1,
-			front_reverse_faces
+			front_reverse_faces,
+			front_modulate
 			)
 		accumulated_length += segment_length
 	
@@ -264,6 +267,7 @@ func _update_back() -> void:
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
+	var back_modulate: Color = materials.get_back_modulate()
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()
@@ -331,14 +335,16 @@ func _update_back() -> void:
 			uv_3, top_1,
 			uv_2, top_0,
 			uv_1, bottom_1,
-			back_reverse_faces
+			back_reverse_faces,
+			back_modulate
 			)
 		STUtils.add_triangle(
 			_surface_tool,
 			uv_3, top_1,
 			uv_1, bottom_1,
 			uv_0, bottom_0,
-			back_reverse_faces
+			back_reverse_faces,
+			back_modulate
 			)
 		accumulated_length += segment_length
 	

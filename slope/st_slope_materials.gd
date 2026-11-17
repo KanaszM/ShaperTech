@@ -13,6 +13,7 @@ class_name STSlopeMaterials extends Resource
 @export var slope_tile_vertical: bool = true
 @export var slope_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var slope_rotation: float
+@export var slope_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Sides)
@@ -26,6 +27,7 @@ class_name STSlopeMaterials extends Resource
 @export var sides_tile_vertical: bool = true
 @export var sides_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var sides_rotation: float
+@export var sides_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Back)
@@ -39,6 +41,7 @@ class_name STSlopeMaterials extends Resource
 @export var back_tile_vertical: bool = true
 @export var back_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var back_rotation: float
+@export var back_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Bottom)
@@ -52,6 +55,7 @@ class_name STSlopeMaterials extends Resource
 @export var bottom_tile_vertical: bool = true
 @export var bottom_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var bottom_rotation: float
+@export var bottom_modulate: Color = Color.WHITE
 #endregion
 
 #region Exports / Constants (Override)
@@ -67,6 +71,7 @@ class_name STSlopeMaterials extends Resource
 @export var override_tile_vertical: bool = true
 @export var override_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var override_rotation: float
+@export var override_modulate: Color = Color.WHITE
 #endregion
 
 #region Public Methods (Slope)
@@ -99,6 +104,10 @@ func get_slope_tile_vertical() -> bool:
 
 func get_slope_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_slope else slope_texture_direction
+
+
+func get_slope_modulate() -> Color:
+	return override_modulate if override_apply_to_slope else slope_modulate
 #endregion
 
 #region Public Methods (Sides)
@@ -131,6 +140,10 @@ func get_sides_tile_vertical() -> bool:
 
 func get_sides_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_sides else sides_texture_direction
+
+
+func get_sides_modulate() -> Color:
+	return override_modulate if override_apply_to_sides else sides_modulate
 #endregion
 
 #region Public Methods (Back)
@@ -163,6 +176,10 @@ func get_back_tile_vertical() -> bool:
 
 func get_back_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_back else back_texture_direction
+
+
+func get_back_modulate() -> Color:
+	return override_modulate if override_apply_to_back else back_modulate
 #endregion
 
 #region Public Methods (Bottom)
@@ -195,4 +212,8 @@ func get_bottom_tile_vertical() -> bool:
 
 func get_bottom_texture_direction() -> Vector2:
 	return override_texture_direction if override_apply_to_bottom else bottom_texture_direction
+
+
+func get_bottom_modulate() -> Color:
+	return override_modulate if override_apply_to_bottom else bottom_modulate
 #endregion

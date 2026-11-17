@@ -50,10 +50,15 @@ and can contribute collision. Disabled surfaces are not emitted.
 | `_tile_vertical` | `true` | Keeps V in surface-distance units rather than normalizing it |
 | `_texture_direction` | `Vector2.RIGHT` | UV projection direction, normalized by the builder |
 | `_rotation` | `0.0` | Additional UV rotation in degrees |
+| `_modulate` | `Color.WHITE` | Per-vertex tint color for the group's surface |
 
 These settings generate UVs. They do not enable sampler repeat, edit a material's
 UV scale, or change its culling/transparency configuration. Configure the assigned
 material or shader to match the intended repeat behavior.
+
+`_modulate` is written as a vertex color and has no visible effect unless the
+assigned material reads vertex colors (e.g. `StandardMaterial3D` with
+`vertex_color_use_as_albedo = true`).
 
 ## Tiling versus stretching
 
@@ -136,6 +141,7 @@ selected surface
     -> override type + material
     -> override reverse-face mode
     -> override tile flags + direction + rotation
+    -> override modulate
 ```
 
 Unselected groups retain their own settings. Override selectors default to false.
