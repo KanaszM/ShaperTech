@@ -167,7 +167,9 @@ func _update_front() -> void:
 	var front_tile_horizontal: bool = materials.get_front_tile_horizontal()
 	var front_tile_vertical: bool = materials.get_front_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_front_texture_direction()
-	var front_modulate: Color = materials.get_front_modulate()
+	var front_modulate: Color = (
+		materials.get_front_modulate() * STUtils.get_container_modulate(self)
+		)
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()
@@ -267,7 +269,9 @@ func _update_back() -> void:
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
-	var back_modulate: Color = materials.get_back_modulate()
+	var back_modulate: Color = (
+		materials.get_back_modulate() * STUtils.get_container_modulate(self)
+		)
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()

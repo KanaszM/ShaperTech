@@ -28,6 +28,19 @@ static func get_container_height_offset(origin: Node) -> float:
 	return height_offset
 
 
+static func get_container_modulate(origin: Node) -> Color:
+	var modulate: Color = Color.WHITE
+	var ancestor: Node = origin.get_parent()
+	
+	while ancestor != null:
+		if ancestor is STContainer:
+			modulate *= (ancestor as STContainer).modulate
+		
+		ancestor = ancestor.get_parent()
+	
+	return modulate
+
+
 static func get_parent_origin(
 	origin: Node2D,
 	parent: Node,

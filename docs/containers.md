@@ -11,6 +11,7 @@ It does not generate a mesh of its own.
 | Member | Default | Purpose |
 | --- | --- | --- |
 | `height_offset: float` | `0.0` | Adds a 3D-unit vertical offset to all descendant shapers |
+| `modulate: Color` | `Color.WHITE` | Tints all descendant shapers' surfaces, blended with their own `_modulate` settings |
 | `build_on_ready: bool` | `true` | Whether the outermost container builds its subtree on startup |
 | `build() -> void` / Build button | N/A | Immediately requests builds throughout the subtree |
 
@@ -61,6 +62,27 @@ written into shared resources.
 Editing `height_offset` does not itself trigger a build. Press Build on the
 container to update the whole subtree, or allow existing shaper timers to update
 their outputs individually.
+
+## Modulate blending
+
+For each surface group on each shaper:
+
+```text
+effective modulate =
+    group's own _modulate (or Override's, if applied)
+    * product(modulate of every ancestor STContainer)
+```
+
+Colors combine by component-wise multiplication (the same rule Godot's own
+`CanvasItem.modulate` uses to cascade through a parent chain). `Color.WHITE` is
+the neutral value, so an unset container `modulate` or group `_modulate` never
+changes the result. Nested containers each contribute their own `modulate`, so
+a shaper under two containers that both set a tint receives both tints
+blended together.
+
+Like `height_offset`, this is read from ancestors on every build and never
+written into shared resources, so the same material can be reused by shapers
+under different containers without side effects.
 
 ## Startup precedence
 

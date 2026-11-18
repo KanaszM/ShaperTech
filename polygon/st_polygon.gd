@@ -213,7 +213,7 @@ func _update_top() -> void:
 	var top_tile_horizontal: bool = materials.get_top_tile_horizontal()
 	var top_tile_vertical: bool = materials.get_top_tile_vertical()
 	var top_texture_direction: Vector2 = materials.get_top_texture_direction()
-	var top_modulate: Color = materials.get_top_modulate()
+	var top_modulate: Color = materials.get_top_modulate() * STUtils.get_container_modulate(self)
 	var min_point: Vector2 = _points[0]
 	var max_point: Vector2 = _points[0]
 	
@@ -315,7 +315,9 @@ func _update_bottom() -> void:
 	var bottom_tile_horizontal: bool = materials.get_bottom_tile_horizontal()
 	var bottom_tile_vertical: bool = materials.get_bottom_tile_vertical()
 	var bottom_texture_direction: Vector2 = materials.get_bottom_texture_direction()
-	var bottom_modulate: Color = materials.get_bottom_modulate()
+	var bottom_modulate: Color = (
+		materials.get_bottom_modulate() * STUtils.get_container_modulate(self)
+		)
 	var min_point: Vector2 = _points[0]
 	var max_point: Vector2 = _points[0]
 	
@@ -412,7 +414,9 @@ func _update_sides() -> void:
 	var sides_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var sides_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var sides_texture_direction: Vector2 = materials.get_sides_texture_direction()
-	var sides_modulate: Color = materials.get_sides_modulate()
+	var sides_modulate: Color = (
+		materials.get_sides_modulate() * STUtils.get_container_modulate(self)
+		)
 	
 	match sides_reverse_faces_mode:
 		ShaperTech.MaterialReverseFacesMode.ENABLED:

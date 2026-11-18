@@ -83,11 +83,11 @@ simpler interface for normal usage.
 
 | Area | Methods |
 | --- | --- |
-| Ancestry | `has_container_ancestor`, `get_container_height_offset` |
+| Ancestry | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate` |
 | Origin | `get_parent_origin` |
 | Generated nodes | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_timer_node` |
 | Collision | `update_collision` |
-| Materials/winding | `get_material`, `get_reverse_faces`, `get_polygon_reverse_faces` |
+| Materials/winding | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces` |
 | UVs | `get_uv`, `get_rotated_uv`, `rotate_uv` |
 | Surfaces | `add_triangle`, `add_quad`, `finish_surface` |
 | Sampling | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point` |

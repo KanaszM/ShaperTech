@@ -265,7 +265,9 @@ func _update_slope() -> void:
 	var slope_tile_horizontal: bool = materials.get_slope_tile_horizontal()
 	var slope_tile_vertical: bool = materials.get_slope_tile_vertical()
 	var slope_texture_direction: Vector2 = materials.get_slope_texture_direction()
-	var slope_modulate: Color = materials.get_slope_modulate()
+	var slope_modulate: Color = (
+		materials.get_slope_modulate() * STUtils.get_container_modulate(self)
+		)
 	var slope_length_left: float = _slope_distances_left[-1]
 	var slope_length_right: float = _slope_distances_right[-1]
 	
@@ -358,7 +360,9 @@ func _update_sides() -> void:
 	var sides_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var sides_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var sides_texture_direction: Vector2 = materials.get_sides_texture_direction()
-	var sides_modulate: Color = materials.get_sides_modulate()
+	var sides_modulate: Color = (
+		materials.get_sides_modulate() * STUtils.get_container_modulate(self)
+		)
 	var flat_height: float = data.geometry_height if data.geometry_flipped else 0.0
 	
 	_surface_tool.clear()
@@ -458,7 +462,9 @@ func _update_front() -> void:
 	var front_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var front_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_sides_texture_direction()
-	var front_modulate: Color = materials.get_sides_modulate()
+	var front_modulate: Color = (
+		materials.get_sides_modulate() * STUtils.get_container_modulate(self)
+		)
 	
 	var reverse_faces: bool = (
 		STUtils.get_reverse_faces(materials.get_sides_reverse_faces_mode())
@@ -555,7 +561,9 @@ func _update_back() -> void:
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
-	var back_modulate: Color = materials.get_back_modulate()
+	var back_modulate: Color = (
+		materials.get_back_modulate() * STUtils.get_container_modulate(self)
+		)
 	
 	var uv_0: Vector2 = STUtils.get_rotated_uv(
 		Vector2(0.0, _flat_left[-1].y),
@@ -640,7 +648,9 @@ func _update_bottom() -> void:
 	var bottom_tile_horizontal: bool = materials.get_bottom_tile_horizontal()
 	var bottom_tile_vertical: bool = materials.get_bottom_tile_vertical()
 	var bottom_texture_direction: Vector2 = materials.get_bottom_texture_direction()
-	var bottom_modulate: Color = materials.get_bottom_modulate()
+	var bottom_modulate: Color = (
+		materials.get_bottom_modulate() * STUtils.get_container_modulate(self)
+		)
 	
 	var uv_0: Vector2 = STUtils.get_rotated_uv(
 		Vector2.ZERO,
