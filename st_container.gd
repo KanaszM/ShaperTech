@@ -1,11 +1,10 @@
 @icon("resources/icons/st_container.svg")
 @tool
-class_name STContainer extends Node
+class_name STContainer extends Node2D
 
 #region Exports
 @export_tool_button("Build", "MeshInstance3D") var tool_call_build: Callable = build
 @export var height_offset: float
-@export var modulate: Color = Color.WHITE
 @export var build_on_ready: bool = true
 #endregion
 

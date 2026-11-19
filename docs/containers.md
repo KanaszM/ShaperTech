@@ -2,21 +2,36 @@
 
 [Documentation home](../README.md)
 
-`STContainer` extends `Node`. It organizes shapers into a recursively built
-subtree and adds vertical offsets without modifying their data resources.
-It does not generate a mesh of its own.
+`STContainer` extends `Node2D`. It organizes shapers into a recursively built
+subtree, positions and tints them using its own built-in `Node2D`/`CanvasItem`
+properties, and adds vertical offsets, all without modifying their data
+resources. It does not generate a mesh of its own.
 
 ## Properties and commands
 
 | Member | Default | Purpose |
 | --- | --- | --- |
+| `position: Vector2` (built-in) | `Vector2.ZERO` | Standard Godot 2D transform; moves all descendant shapers' authoring origin, same as any other `Node2D` parent |
+| `modulate: Color` (built-in) | `Color.WHITE` | Tints all descendant shapers' surfaces, blended with their own `_modulate` settings |
 | `height_offset: float` | `0.0` | Adds a 3D-unit vertical offset to all descendant shapers |
-| `modulate: Color` | `Color.WHITE` | Tints all descendant shapers' surfaces, blended with their own `_modulate` settings |
 | `build_on_ready: bool` | `true` | Whether the outermost container builds its subtree on startup |
 | `build() -> void` / Build button | N/A | Immediately requests builds throughout the subtree |
 
+`position` and `modulate` are the regular built-in `Node2D`/`CanvasItem`
+properties, not custom exports. They cascade to descendant shapers the normal
+Godot way: a shaper's `global_position` already reflects every `Node2D`
+ancestor's `position`/`rotation`/`scale`, including any `STContainer` between
+it and the scene root. `height_offset` has no built-in equivalent (there is no
+third 2D axis), so it remains a dedicated plugin property read explicitly at
+build time.
+
 Unlike shaper startup settings, the container's `build_on_ready` is a Boolean.
 It does not have separate editor-only/runtime modes.
+
+> **Migration note:** existing scenes that saved an `STContainer` node as type
+> `Node` must have that node's type changed to `Node2D` (and `position`
+> re-applied if it was previously offset through some other means), since
+> Godot requires a saved node's type to match its script's base class.
 
 ## Recursive traversal
 
@@ -59,6 +74,17 @@ build, including a shaper's own automatic rebuild. A nested container built on
 its own still includes its outer containers' offsets. No adjusted height is
 written into shared resources.
 
+## Horizontal position
+
+There is no separate X/Z offset mechanism to learn: a shaper's authoring
+origin already comes from its own `global_position` (see
+[Coordinates and building](coordinates-and-building.md)), and Godot computes
+that the normal way for any `Node2D`. Since `STContainer` is a `Node2D`,
+moving, rotating, or scaling it moves every descendant shaper's authoring
+origin exactly like any other `Node2D` parent would, with no plugin code
+involved. Nested containers compose the same way Godot always composes nested
+2D transforms.
+
 Editing `height_offset` does not itself trigger a build. Press Build on the
 container to update the whole subtree, or allow existing shaper timers to update
 their outputs individually.
@@ -73,16 +99,20 @@ effective modulate =
     * product(modulate of every ancestor STContainer)
 ```
 
-Colors combine by component-wise multiplication (the same rule Godot's own
-`CanvasItem.modulate` uses to cascade through a parent chain). `Color.WHITE` is
-the neutral value, so an unset container `modulate` or group `_modulate` never
-changes the result. Nested containers each contribute their own `modulate`, so
-a shaper under two containers that both set a tint receives both tints
-blended together.
+`modulate` is the built-in `CanvasItem.modulate` property, so colors combine by
+component-wise multiplication, the same rule Godot already uses to cascade
+`modulate` through a parent chain when rendering. `Color.WHITE` is the neutral
+value, so an unset container `modulate` or group `_modulate` never changes the
+result. Nested containers each contribute their own `modulate`, so a shaper
+under two containers that both set a tint receives both tints blended
+together.
 
-Like `height_offset`, this is read from ancestors on every build and never
-written into shared resources, so the same material can be reused by shapers
-under different containers without side effects.
+Unlike Godot's own 2D rendering cascade, this blended value is not read live
+every frame: meshes are built once, so `get_container_modulate()` walks
+ancestor containers explicitly at build time and bakes the result into vertex
+colors. Like `height_offset`, this is read from ancestors on every build and
+never written into shared resources, so the same material can be reused by
+shapers under different containers without side effects.
 
 ## Startup precedence
 

@@ -11,7 +11,7 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | --- | --- | --- |
 | `ShaperTech` | Implicit `RefCounted` | Shared enums, default resources, numeric thresholds, and the build method name |
 | `STUtils` | `RefCounted` | Static conversion, mesh, UV, polygon-tool, resource, and lifecycle helpers |
-| `STContainer` | `Node` | Recursive build dispatch and startup ownership |
+| `STContainer` | `Node2D` | Recursive build dispatch, startup ownership, and position/modulate cascading |
 | `STPolygon` | `Polygon2D` | Extruded polygon generation and polygon-editing tools |
 | `STFloor` | `Polygon2D` | Flat polygon generation and polygon-editing tools |
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |

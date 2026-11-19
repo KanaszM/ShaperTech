@@ -18,3 +18,9 @@
   descendant shapers. It blends (multiplies) with each shaper's own
   `_modulate` settings, and with every ancestor container's `modulate` when
   containers are nested.
+- Changed `STContainer` to extend `Node2D` instead of `Node`, so it now uses
+  the built-in `CanvasItem.modulate` property instead of a custom export, and
+  its built-in `position`/`rotation`/`scale` move all descendant shapers'
+  authoring origin the normal Godot way (no plugin code involved). Existing
+  scenes with an `STContainer` node saved as type `Node` must have that node's
+  type changed to `Node2D`.
