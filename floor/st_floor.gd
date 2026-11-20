@@ -26,12 +26,16 @@ class_name STFloor extends Polygon2D
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
 @export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
-@export_tool_button("Expand", "ZoomMore") var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
-@export_tool_button("Shrink", "ZoomLess") var tool_offset_shrink: Callable = _execute_tool_offset.bind(false)
+@export_tool_button("Expand", "ZoomMore")
+var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
+@export_tool_button("Shrink", "ZoomLess")
+var tool_offset_shrink: Callable = _execute_tool_offset.bind(false)
 
 @export_subgroup("Flip", "tool_flip_")
-@export_tool_button("Horizontally", "MirrorX") var tool_flip_h: Callable = _execute_tool_flip.bind(true)
-@export_tool_button("Vertically", "MirrorY") var tool_flip_v: Callable = _execute_tool_flip.bind(false)
+@export_tool_button("Horizontally", "MirrorX")
+var tool_flip_h: Callable = _execute_tool_flip.bind(true)
+@export_tool_button("Vertically", "MirrorY")
+var tool_flip_v: Callable = _execute_tool_flip.bind(false)
 
 @export_group("Preset", "preset_")
 @export_tool_button("Apply", "Reload") var preset_tool_call_apply: Callable = _apply_preset
