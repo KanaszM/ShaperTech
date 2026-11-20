@@ -24,3 +24,8 @@
   authoring origin the normal Godot way (no plugin code involved). Existing
   scenes with an `STContainer` node saved as type `Node` must have that node's
   type changed to `Node2D`.
+- Reorganized `STUtils`: its implementation now lives in a new `utils/`
+  directory, split by concern into `STUtilsHierarchy`, `STUtilsNodes`,
+  `STUtilsMaterials`, `STUtilsMesh`, `STUtilsPolygon`, and `STUtilsPresets`.
+  `STUtils` itself (`utils/st_utils.gd`) is now a thin facade that forwards to
+  these; every existing `STUtils.*` call site and signature is unchanged.

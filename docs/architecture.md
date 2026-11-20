@@ -28,8 +28,9 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STTimer` | `Timer` | Generated rebuild timer with stored `shaper: Node2D` association |
 
 The shapers are independent concrete classes, not subclasses of a common custom
-shaper base. Shared static logic lives in STUtils while each shaper retains its
-own ordered build stages.
+shaper base. Shared static logic lives behind the `STUtils` facade (see
+[STUtils reference](#stutils-reference)) while each shaper retains its own
+ordered build stages.
 
 All classes have custom SVG class icons under `resources/icons`. Tool buttons
 use built-in editor-theme icon names through `@export_tool_button`.
@@ -81,18 +82,19 @@ Static methods are grouped here by purpose. Read the source signatures before
 using these lower-level integration helpers; the public shaper methods are a
 simpler interface for normal usage.
 
-| Area | Methods |
-| --- | --- |
-| Ancestry | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate` |
-| Origin | `get_parent_origin` |
-| Generated nodes | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_timer_node` |
-| Collision | `update_collision` |
-| Materials/winding | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces` |
-| UVs | `get_uv`, `get_rotated_uv`, `rotate_uv` |
-| Surfaces | `add_triangle`, `add_quad`, `finish_surface` |
-| Sampling | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point` |
-| Outline tools | `get_offsetted_polygon`, `get_flipped_polygon` |
-| Presets | `get_circle_points`, `get_rectangle_points`, `get_torus_points` |
+`STUtils` (`utils/st_utils.gd`) is a thin facade: every method just forwards to
+one of several per-concern static helper classes under `utils/`, so the public
+call surface (`STUtils.get_uv(...)`, `STUtils.add_triangle(...)`, etc.) never
+changes even though the implementations live in separate files.
+
+| Area | Methods | Implementation file |
+| --- | --- | --- |
+| Ancestry/origin | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_parent_origin` | `utils/st_utils_hierarchy.gd` (`STUtilsHierarchy`) |
+| Generated nodes/collision | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_timer_node`, `update_collision` | `utils/st_utils_nodes.gd` (`STUtilsNodes`) |
+| Materials/winding/UVs | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces`, `get_uv`, `get_rotated_uv`, `rotate_uv` | `utils/st_utils_materials.gd` (`STUtilsMaterials`) |
+| Surfaces | `add_triangle`, `add_quad`, `finish_surface` | `utils/st_utils_mesh.gd` (`STUtilsMesh`) |
+| Polygon sampling/outline tools | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon` | `utils/st_utils_polygon.gd` (`STUtilsPolygon`) |
+| Presets | `get_circle_points`, `get_rectangle_points`, `get_torus_points` | `utils/st_utils_presets.gd` (`STUtilsPresets`) |
 
 Generated node helpers look for matching `shaper` references under the selected
 parent when the cached reference is invalid. The timer connects to the build
