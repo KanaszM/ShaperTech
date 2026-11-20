@@ -24,8 +24,3 @@
   authoring origin the normal Godot way (no plugin code involved). Existing
   scenes with an `STContainer` node saved as type `Node` must have that node's
   type changed to `Node2D`.
-- Added `build_nodes_visible` to every shaper (default `false`), which
-  controls whether its 2D authoring node stays visible after a build; the
-  generated 3D mesh is unaffected. Added `STContainer.shaper_nodes_visible_override`
-  to force this on or off for every descendant shaper, with the nearest
-  ancestor container's explicit setting taking precedence over outer ones.

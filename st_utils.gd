@@ -41,36 +41,6 @@ static func get_container_modulate(origin: Node) -> Color:
 	return modulate
 
 
-static func get_container_node_visibility_override(
-	origin: Node
-	) -> ShaperTech.NodeVisibilityOverride:
-		var ancestor: Node = origin.get_parent()
-		
-		while ancestor != null:
-			if ancestor is STContainer:
-				var override: ShaperTech.NodeVisibilityOverride = (
-					(ancestor as STContainer).shaper_nodes_visible_override
-					)
-				
-				if override != ShaperTech.NodeVisibilityOverride.INHERIT:
-					return override
-			
-			ancestor = ancestor.get_parent()
-		
-		return ShaperTech.NodeVisibilityOverride.INHERIT
-
-
-static func get_node_visibility_after_build(origin: Node, node_visible: bool) -> bool:
-	var override: ShaperTech.NodeVisibilityOverride = get_container_node_visibility_override(
-		origin
-		)
-	
-	if override == ShaperTech.NodeVisibilityOverride.INHERIT:
-		return node_visible
-	
-	return override == ShaperTech.NodeVisibilityOverride.VISIBLE
-
-
 static func get_parent_origin(
 	origin: Node2D,
 	parent: Node,

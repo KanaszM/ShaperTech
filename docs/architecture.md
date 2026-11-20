@@ -83,7 +83,7 @@ simpler interface for normal usage.
 
 | Area | Methods |
 | --- | --- |
-| Ancestry | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_container_node_visibility_override`, `get_node_visibility_after_build` |
+| Ancestry | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate` |
 | Origin | `get_parent_origin` |
 | Generated nodes | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_timer_node` |
 | Collision | `update_collision` |
