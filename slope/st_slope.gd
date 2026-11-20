@@ -10,9 +10,8 @@ class_name STSlope extends Line2D
 @export_group("Build", "build_")
 @export var build_on_ready: ShaperTech.BuildOnReadyType
 @export var build_mode: ShaperTech.BuildMode
-@export_range(
-	0.001, 10.0, 0.001, "or_greater"
-	) var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
+@export_range(0.001, 10.0, 0.001, "or_greater")
+var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
 
 @export_subgroup("Nodes", "build_nodes_")
 @export var build_nodes_in_editor: bool
@@ -107,7 +106,7 @@ func _ready() -> void:
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 	
-	if STUtils.has_container_ancestor(self):
+	if STUtilsHierarchy.has_container_ancestor(self):
 		return
 	
 	match build_on_ready:
@@ -125,7 +124,7 @@ func _update_resources() -> void:
 
 func _update_parent() -> void:
 	_parent = self if parent_custom_node == null else parent_custom_node
-	_parent_origin = STUtils.get_parent_origin(
+	_parent_origin = STUtilsHierarchy.get_parent_origin(
 		self,
 		_parent,
 		parent_sync_position,
@@ -134,14 +133,14 @@ func _update_parent() -> void:
 
 
 func _update_nodes() -> void:
-	_mesh = STUtils.update_mesh_node(
+	_mesh = STUtilsNodes.update_mesh_node(
 		self,
 		_parent,
 		_mesh,
 		build_nodes_in_editor,
 		build_nodes_deferred
 		)
-	_update_timer = STUtils.update_timer_node(
+	_update_timer = STUtilsNodes.update_timer_node(
 		self,
 		_parent,
 		_update_timer,
@@ -261,22 +260,22 @@ func _update_slope() -> void:
 	var slope_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_slope_reverse_faces_mode()
 		)
-	var slope_reverse_faces: bool = STUtils.get_reverse_faces(slope_reverse_faces_mode)
+	var slope_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(slope_reverse_faces_mode)
 	var slope_tile_horizontal: bool = materials.get_slope_tile_horizontal()
 	var slope_tile_vertical: bool = materials.get_slope_tile_vertical()
 	var slope_texture_direction: Vector2 = materials.get_slope_texture_direction()
 	var slope_modulate: Color = (
-		materials.get_slope_modulate() * STUtils.get_container_modulate(self)
+		materials.get_slope_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	var slope_length_left: float = _slope_distances_left[-1]
 	var slope_length_right: float = _slope_distances_right[-1]
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(slope_material, slope_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(slope_material, slope_modulate))
 	
 	for point_idx: int in _curve_segments:
-		var uv_0: Vector2 = STUtils.get_rotated_uv(
+		var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(0.0, _slope_distances_left[point_idx]),
 			Vector2.ZERO,
 			data.geometry_width,
@@ -286,7 +285,7 @@ func _update_slope() -> void:
 			slope_texture_direction,
 			slope_rotation
 			)
-		var uv_1: Vector2 = STUtils.get_rotated_uv(
+		var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(data.geometry_width, _slope_distances_right[point_idx]),
 			Vector2.ZERO,
 			data.geometry_width,
@@ -296,7 +295,7 @@ func _update_slope() -> void:
 			slope_texture_direction,
 			slope_rotation
 			)
-		var uv_2: Vector2 = STUtils.get_rotated_uv(
+		var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(data.geometry_width, _slope_distances_right[point_idx + 1]),
 			Vector2.ZERO,
 			data.geometry_width,
@@ -306,7 +305,7 @@ func _update_slope() -> void:
 			slope_texture_direction,
 			slope_rotation
 			)
-		var uv_3: Vector2 = STUtils.get_rotated_uv(
+		var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(0.0, _slope_distances_left[point_idx + 1]),
 			Vector2.ZERO,
 			data.geometry_width,
@@ -319,7 +318,7 @@ func _update_slope() -> void:
 		var reverse_faces: bool = slope_reverse_faces != (not data.geometry_flipped)
 		
 		if materials.slope_top_enabled:
-			STUtils.add_quad(
+			STUtilsMesh.add_quad(
 				_surface_tool,
 				uv_0, _slope_left[point_idx],
 				uv_1, _slope_right[point_idx],
@@ -330,7 +329,7 @@ func _update_slope() -> void:
 				)
 		
 		if materials.slope_double_sided:
-			STUtils.add_quad(
+			STUtilsMesh.add_quad(
 				_surface_tool,
 				uv_0, _slope_left[point_idx],
 				uv_1, _slope_right[point_idx],
@@ -340,7 +339,7 @@ func _update_slope() -> void:
 				slope_modulate
 				)
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_sides() -> void:
@@ -356,18 +355,18 @@ func _update_sides() -> void:
 	var sides_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_sides_reverse_faces_mode()
 		)
-	var sides_reverse_faces: bool = STUtils.get_reverse_faces(sides_reverse_faces_mode)
+	var sides_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(sides_reverse_faces_mode)
 	var sides_tile_horizontal: bool = materials.get_sides_tile_horizontal()
 	var sides_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var sides_texture_direction: Vector2 = materials.get_sides_texture_direction()
 	var sides_modulate: Color = (
-		materials.get_sides_modulate() * STUtils.get_container_modulate(self)
+		materials.get_sides_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	var flat_height: float = data.geometry_height if data.geometry_flipped else 0.0
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(sides_material, sides_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(sides_material, sides_modulate))
 	
 	for side_idx: int in 2:
 		var slope_points: PackedVector3Array = _slope_left if side_idx == 0 else _slope_right
@@ -380,7 +379,7 @@ func _update_sides() -> void:
 		for point_idx: int in _curve_segments:
 			var t0: float = float(point_idx) / float(_curve_segments)
 			var t1: float = float(point_idx + 1) / float(_curve_segments)
-			var uv_0: Vector2 = STUtils.get_rotated_uv(
+			var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 				Vector2(_point_length * t0, flat_height),
 				Vector2.ZERO,
 				_point_length,
@@ -390,7 +389,7 @@ func _update_sides() -> void:
 				sides_texture_direction,
 				sides_rotation
 				)
-			var uv_1: Vector2 = STUtils.get_rotated_uv(
+			var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 				Vector2(_point_length * t1, flat_height),
 				Vector2.ZERO,
 				_point_length,
@@ -400,7 +399,7 @@ func _update_sides() -> void:
 				sides_texture_direction,
 				sides_rotation
 				)
-			var uv_2: Vector2 = STUtils.get_rotated_uv(
+			var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 				Vector2(_point_length * t1, slope_points[point_idx + 1].y),
 				Vector2.ZERO,
 				_point_length,
@@ -410,7 +409,7 @@ func _update_sides() -> void:
 				sides_texture_direction,
 				sides_rotation
 				)
-			var uv_3: Vector2 = STUtils.get_rotated_uv(
+			var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 				Vector2(_point_length * t0, slope_points[point_idx].y),
 				Vector2.ZERO,
 				_point_length,
@@ -422,7 +421,7 @@ func _update_sides() -> void:
 				)
 			
 			if materials.sides_enabled:
-				STUtils.add_quad(
+				STUtilsMesh.add_quad(
 					_surface_tool,
 					uv_0, flat_points[point_idx],
 					uv_1, flat_points[point_idx + 1],
@@ -433,7 +432,7 @@ func _update_sides() -> void:
 					)
 			
 			if materials.sides_double_sided:
-				STUtils.add_quad(
+				STUtilsMesh.add_quad(
 					_surface_tool,
 					uv_0, flat_points[point_idx],
 					uv_1, flat_points[point_idx + 1],
@@ -443,7 +442,7 @@ func _update_sides() -> void:
 					sides_modulate
 					)
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_front() -> void:
@@ -463,15 +462,15 @@ func _update_front() -> void:
 	var front_tile_vertical: bool = materials.get_sides_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_sides_texture_direction()
 	var front_modulate: Color = (
-		materials.get_sides_modulate() * STUtils.get_container_modulate(self)
+		materials.get_sides_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	
 	var reverse_faces: bool = (
-		STUtils.get_reverse_faces(materials.get_sides_reverse_faces_mode())
+		STUtilsMaterials.get_reverse_faces(materials.get_sides_reverse_faces_mode())
 		!= (not data.geometry_flipped)
 		)
 	
-	var uv_0: Vector2 = STUtils.get_rotated_uv(
+	var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(0.0, _flat_left[0].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -481,7 +480,7 @@ func _update_front() -> void:
 		front_texture_direction,
 		front_rotation
 		)
-	var uv_1: Vector2 = STUtils.get_rotated_uv(
+	var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, _flat_right[0].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -491,7 +490,7 @@ func _update_front() -> void:
 		front_texture_direction,
 		front_rotation
 		)
-	var uv_2: Vector2 = STUtils.get_rotated_uv(
+	var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, _slope_right[0].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -501,7 +500,7 @@ func _update_front() -> void:
 		front_texture_direction,
 		front_rotation
 		)
-	var uv_3: Vector2 = STUtils.get_rotated_uv(
+	var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(0.0, _slope_left[0].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -514,10 +513,10 @@ func _update_front() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(front_material, front_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(front_material, front_modulate))
 	
 	if materials.sides_enabled:
-		STUtils.add_quad(
+		STUtilsMesh.add_quad(
 			_surface_tool,
 			uv_0, _flat_left[0],
 			uv_1, _flat_right[0],
@@ -528,7 +527,7 @@ func _update_front() -> void:
 			)
 	
 	if materials.sides_double_sided:
-		STUtils.add_quad(
+		STUtilsMesh.add_quad(
 			_surface_tool,
 			uv_0, _flat_left[0],
 			uv_1, _flat_right[0],
@@ -538,7 +537,7 @@ func _update_front() -> void:
 			front_modulate
 			)
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_back() -> void:
@@ -557,15 +556,15 @@ func _update_back() -> void:
 	var back_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_back_reverse_faces_mode()
 		)
-	var back_reverse_faces: bool = STUtils.get_reverse_faces(back_reverse_faces_mode)
+	var back_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(back_reverse_faces_mode)
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
 	var back_modulate: Color = (
-		materials.get_back_modulate() * STUtils.get_container_modulate(self)
+		materials.get_back_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	
-	var uv_0: Vector2 = STUtils.get_rotated_uv(
+	var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(0.0, _flat_left[-1].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -575,7 +574,7 @@ func _update_back() -> void:
 		back_texture_direction,
 		back_rotation
 		)
-	var uv_1: Vector2 = STUtils.get_rotated_uv(
+	var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, _flat_right[-1].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -585,7 +584,7 @@ func _update_back() -> void:
 		back_texture_direction,
 		back_rotation
 		)
-	var uv_2: Vector2 = STUtils.get_rotated_uv(
+	var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, _slope_right[-1].y),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -595,19 +594,19 @@ func _update_back() -> void:
 		back_texture_direction,
 		back_rotation
 		)
-	var uv_3: Vector2 = STUtils.get_rotated_uv(
+	var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(0.0, _slope_left[-1].y), Vector2.ZERO, data.geometry_width, data.geometry_height,
 		back_tile_horizontal, back_tile_vertical, back_texture_direction, back_rotation
 		)
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(back_material, back_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(back_material, back_modulate))
 	
 	var reverse_faces: bool = back_reverse_faces != data.geometry_flipped
 	
 	if materials.back_enabled:
-		STUtils.add_quad(
+		STUtilsMesh.add_quad(
 			_surface_tool,
 			uv_0, _flat_left[-1],
 			uv_1, _flat_right[-1],
@@ -618,7 +617,7 @@ func _update_back() -> void:
 			)
 	
 	if materials.back_double_sided:
-		STUtils.add_quad(
+		STUtilsMesh.add_quad(
 			_surface_tool,
 			uv_0, _flat_left[-1],
 			uv_1, _flat_right[-1],
@@ -628,7 +627,7 @@ func _update_back() -> void:
 			back_modulate
 			)
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_bottom() -> void:
@@ -644,15 +643,15 @@ func _update_bottom() -> void:
 	var bottom_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_bottom_reverse_faces_mode()
 		)
-	var bottom_reverse_faces: bool = STUtils.get_reverse_faces(bottom_reverse_faces_mode)
+	var bottom_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(bottom_reverse_faces_mode)
 	var bottom_tile_horizontal: bool = materials.get_bottom_tile_horizontal()
 	var bottom_tile_vertical: bool = materials.get_bottom_tile_vertical()
 	var bottom_texture_direction: Vector2 = materials.get_bottom_texture_direction()
 	var bottom_modulate: Color = (
-		materials.get_bottom_modulate() * STUtils.get_container_modulate(self)
+		materials.get_bottom_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	
-	var uv_0: Vector2 = STUtils.get_rotated_uv(
+	var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2.ZERO,
 		Vector2.ZERO,
 		data.geometry_width,
@@ -662,7 +661,7 @@ func _update_bottom() -> void:
 		bottom_texture_direction,
 		bottom_rotation
 		)
-	var uv_1: Vector2 = STUtils.get_rotated_uv(
+	var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, 0.0),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -672,7 +671,7 @@ func _update_bottom() -> void:
 		bottom_texture_direction,
 		bottom_rotation
 		)
-	var uv_2: Vector2 = STUtils.get_rotated_uv(
+	var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(data.geometry_width, _point_length),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -682,7 +681,7 @@ func _update_bottom() -> void:
 		bottom_texture_direction,
 		bottom_rotation
 		)
-	var uv_3: Vector2 = STUtils.get_rotated_uv(
+	var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 		Vector2(0.0, _point_length),
 		Vector2.ZERO,
 		data.geometry_width,
@@ -695,11 +694,13 @@ func _update_bottom() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(bottom_material, bottom_modulate))
+	_surface_tool.set_material(
+		STUtilsMaterials.get_modulated_material(bottom_material, bottom_modulate)
+		)
 	
 	if data.geometry_flipped:
 		if materials.bottom_enabled:
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
@@ -707,7 +708,7 @@ func _update_bottom() -> void:
 				bottom_reverse_faces,
 				bottom_modulate
 				)
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_3, _flat_left[-1],
@@ -717,7 +718,7 @@ func _update_bottom() -> void:
 				)
 		
 		if materials.bottom_double_sided:
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
@@ -725,7 +726,7 @@ func _update_bottom() -> void:
 				not bottom_reverse_faces,
 				bottom_modulate
 				)
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_3, _flat_left[-1],
@@ -736,7 +737,7 @@ func _update_bottom() -> void:
 	
 	else:
 		if materials.bottom_enabled:
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_1, _flat_right[0],
@@ -744,7 +745,7 @@ func _update_bottom() -> void:
 				bottom_reverse_faces,
 				bottom_modulate
 				)
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
@@ -754,7 +755,7 @@ func _update_bottom() -> void:
 				)
 		
 		if materials.bottom_double_sided:
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_1, _flat_right[0],
@@ -762,7 +763,7 @@ func _update_bottom() -> void:
 				not bottom_reverse_faces,
 				bottom_modulate
 				)
-			STUtils.add_triangle(
+			STUtilsMesh.add_triangle(
 				_surface_tool,
 				uv_0, _flat_left[0],
 				uv_2, _flat_right[-1],
@@ -771,7 +772,7 @@ func _update_bottom() -> void:
 				bottom_modulate
 				)
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_mesh() -> void:
@@ -782,13 +783,13 @@ func _update_mesh() -> void:
 	_mesh.position.y = (
 		data.geometry_distance
 		+ data.geometry_position_offset.y
-		+ STUtils.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_container_height_offset(self)
 		)
 	_mesh.visible = is_visible_in_tree() if data.geometry_sync_visibility else true
 
 
 func _update_collision() -> void:
-	STUtils.update_collision(
+	STUtilsNodes.update_collision(
 		_mesh,
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,

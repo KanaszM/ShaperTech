@@ -43,9 +43,9 @@ class_name STWallMaterials extends Resource
 #region Public Methods (Front)
 func get_front_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_front
-		else STUtils.get_material(front_type, front_material)
+		else STUtilsMaterials.get_material(front_type, front_material)
 		)
 
 
@@ -76,9 +76,9 @@ func get_front_modulate() -> Color:
 #region Public Methods (Back)
 func get_back_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_back
-		else STUtils.get_material(back_type, back_material)
+		else STUtilsMaterials.get_material(back_type, back_material)
 		)
 
 

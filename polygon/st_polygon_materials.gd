@@ -56,9 +56,9 @@ class_name STPolygonMaterials extends Resource
 #region Public Methods (Top)
 func get_top_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_top
-		else STUtils.get_material(top_type, top_material)
+		else STUtilsMaterials.get_material(top_type, top_material)
 		)
 
 
@@ -89,9 +89,9 @@ func get_top_modulate() -> Color:
 #region Public Methods (Bottom)
 func get_bottom_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_bottom
-		else STUtils.get_material(bottom_type, bottom_material)
+		else STUtilsMaterials.get_material(bottom_type, bottom_material)
 		)
 
 
@@ -122,9 +122,9 @@ func get_bottom_modulate() -> Color:
 #region Public Methods (Sides)
 func get_sides_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_sides
-		else STUtils.get_material(sides_type, sides_material)
+		else STUtilsMaterials.get_material(sides_type, sides_material)
 		)
 
 

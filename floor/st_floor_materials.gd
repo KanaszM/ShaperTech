@@ -43,9 +43,9 @@ class_name STFloorMaterials extends Resource
 #region Public Methods (Top)
 func get_top_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_top
-		else STUtils.get_material(top_type, top_material)
+		else STUtilsMaterials.get_material(top_type, top_material)
 		)
 
 
@@ -76,9 +76,9 @@ func get_top_modulate() -> Color:
 #region Public Methods (Bottom)
 func get_bottom_material() -> Material:
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_bottom
-		else STUtils.get_material(bottom_type, bottom_material)
+		else STUtilsMaterials.get_material(bottom_type, bottom_material)
 		)
 
 

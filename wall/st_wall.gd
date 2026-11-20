@@ -10,9 +10,8 @@ class_name STWall extends Line2D
 @export_group("Build", "build_")
 @export var build_on_ready: ShaperTech.BuildOnReadyType
 @export var build_mode: ShaperTech.BuildMode
-@export_range(
-	0.001, 10.0, 0.001, "or_greater"
-	) var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
+@export_range(0.001, 10.0, 0.001, "or_greater")
+var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
 
 @export_subgroup("Nodes", "build_nodes_")
 @export var build_nodes_in_editor: bool
@@ -81,7 +80,7 @@ func _ready() -> void:
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 	
-	if STUtils.has_container_ancestor(self):
+	if STUtilsHierarchy.has_container_ancestor(self):
 		return
 	
 	match build_on_ready:
@@ -99,7 +98,7 @@ func _update_resources() -> void:
 
 func _update_parent() -> void:
 	_parent = self if parent_custom_node == null else parent_custom_node
-	_parent_origin = STUtils.get_parent_origin(
+	_parent_origin = STUtilsHierarchy.get_parent_origin(
 		self,
 		_parent,
 		parent_sync_position,
@@ -108,14 +107,14 @@ func _update_parent() -> void:
 
 
 func _update_nodes() -> void:
-	_mesh = STUtils.update_mesh_node(
+	_mesh = STUtilsNodes.update_mesh_node(
 		self,
 		_parent,
 		_mesh,
 		build_nodes_in_editor,
 		build_nodes_deferred
 		)
-	_update_timer = STUtils.update_timer_node(
+	_update_timer = STUtilsNodes.update_timer_node(
 		self,
 		_parent,
 		_update_timer,
@@ -163,18 +162,18 @@ func _update_front() -> void:
 	var front_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_front_reverse_faces_mode()
 		)
-	var front_reverse_faces: bool = STUtils.get_reverse_faces(front_reverse_faces_mode)
+	var front_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(front_reverse_faces_mode)
 	var front_tile_horizontal: bool = materials.get_front_tile_horizontal()
 	var front_tile_vertical: bool = materials.get_front_tile_vertical()
 	var front_texture_direction: Vector2 = materials.get_front_texture_direction()
 	var front_modulate: Color = (
-		materials.get_front_modulate() * STUtils.get_container_modulate(self)
+		materials.get_front_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(front_material, front_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(front_material, front_modulate))
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale
@@ -190,7 +189,7 @@ func _update_front() -> void:
 		var left_height: float = bottom_0.distance_to(top_1)
 		var right_height: float = bottom_1.distance_to(top_0)
 		
-		var uv_0: Vector2 = STUtils.get_rotated_uv(
+		var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length, left_height),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -200,7 +199,7 @@ func _update_front() -> void:
 			front_texture_direction,
 			front_rotation
 			)
-		var uv_1: Vector2 = STUtils.get_rotated_uv(
+		var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length + segment_length, right_height),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -210,7 +209,7 @@ func _update_front() -> void:
 			front_texture_direction,
 			front_rotation
 			)
-		var uv_2: Vector2 = STUtils.get_rotated_uv(
+		var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length + segment_length, 0.0),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -220,7 +219,7 @@ func _update_front() -> void:
 			front_texture_direction,
 			front_rotation
 			)
-		var uv_3: Vector2 = STUtils.get_rotated_uv(
+		var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length, 0.0),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -231,7 +230,7 @@ func _update_front() -> void:
 			front_rotation
 			)
 		
-		STUtils.add_triangle(
+		STUtilsMesh.add_triangle(
 			_surface_tool,
 			uv_0, bottom_0,
 			uv_1, bottom_1,
@@ -239,7 +238,7 @@ func _update_front() -> void:
 			front_reverse_faces,
 			front_modulate
 			)
-		STUtils.add_triangle(
+		STUtilsMesh.add_triangle(
 			_surface_tool,
 			uv_0, bottom_0,
 			uv_2, top_0,
@@ -249,7 +248,7 @@ func _update_front() -> void:
 			)
 		accumulated_length += segment_length
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _update_back() -> void:
@@ -265,18 +264,18 @@ func _update_back() -> void:
 	var back_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
 		materials.get_back_reverse_faces_mode()
 		)
-	var back_reverse_faces: bool = STUtils.get_reverse_faces(back_reverse_faces_mode)
+	var back_reverse_faces: bool = STUtilsMaterials.get_reverse_faces(back_reverse_faces_mode)
 	var back_tile_horizontal: bool = materials.get_back_tile_horizontal()
 	var back_tile_vertical: bool = materials.get_back_tile_vertical()
 	var back_texture_direction: Vector2 = materials.get_back_texture_direction()
 	var back_modulate: Color = (
-		materials.get_back_modulate() * STUtils.get_container_modulate(self)
+		materials.get_back_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
 	var accumulated_length: float = 0.0
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtils.get_modulated_material(back_material, back_modulate))
+	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(back_material, back_modulate))
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale
@@ -293,7 +292,7 @@ func _update_back() -> void:
 		var left_height: float = bottom_0.distance_to(top_1)
 		var right_height: float = bottom_1.distance_to(top_0)
 		
-		var uv_0: Vector2 = STUtils.get_rotated_uv(
+		var uv_0: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length, left_height),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -303,7 +302,7 @@ func _update_back() -> void:
 			back_texture_direction,
 			back_rotation
 			)
-		var uv_1: Vector2 = STUtils.get_rotated_uv(
+		var uv_1: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length + segment_length, right_height),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -313,7 +312,7 @@ func _update_back() -> void:
 			back_texture_direction,
 			back_rotation
 			)
-		var uv_2: Vector2 = STUtils.get_rotated_uv(
+		var uv_2: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length + segment_length, 0.0),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -323,7 +322,7 @@ func _update_back() -> void:
 			back_texture_direction,
 			back_rotation
 			)
-		var uv_3: Vector2 = STUtils.get_rotated_uv(
+		var uv_3: Vector2 = STUtilsMaterials.get_rotated_uv(
 			Vector2(accumulated_length, 0.0),
 			Vector2(accumulated_length, 0.0),
 			segment_length,
@@ -334,7 +333,7 @@ func _update_back() -> void:
 			back_rotation
 			)
 		
-		STUtils.add_triangle(
+		STUtilsMesh.add_triangle(
 			_surface_tool,
 			uv_3, top_1,
 			uv_2, top_0,
@@ -342,7 +341,7 @@ func _update_back() -> void:
 			back_reverse_faces,
 			back_modulate
 			)
-		STUtils.add_triangle(
+		STUtilsMesh.add_triangle(
 			_surface_tool,
 			uv_3, top_1,
 			uv_1, bottom_1,
@@ -352,7 +351,7 @@ func _update_back() -> void:
 			)
 		accumulated_length += segment_length
 	
-	STUtils.finish_surface(_surface_tool, _array_mesh)
+	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
 
 
 func _get_bottom_vertex(point: Vector2) -> Vector3:
@@ -384,13 +383,13 @@ func _update_mesh() -> void:
 	_mesh.position.y = (
 		data.geometry_distance
 		+ data.geometry_position_offset.y
-		+ STUtils.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_container_height_offset(self)
 		)
 	_mesh.visible = is_visible_in_tree() if data.geometry_sync_visibility else true
 
 
 func _update_collision() -> void:
-	STUtils.update_collision(
+	STUtilsNodes.update_collision(
 		_mesh,
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,

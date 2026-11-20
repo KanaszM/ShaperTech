@@ -15,7 +15,7 @@ func build() -> void:
 
 #region Private Methods
 func _ready() -> void:
-	if build_on_ready and not STUtils.has_container_ancestor(self):
+	if build_on_ready and not STUtilsHierarchy.has_container_ancestor(self):
 		build()
 
 

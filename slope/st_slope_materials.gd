@@ -80,9 +80,9 @@ func get_slope_material() -> Material:
 		return null
 
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_slope
-		else STUtils.get_material(slope_type, slope_material)
+		else STUtilsMaterials.get_material(slope_type, slope_material)
 		)
 
 
@@ -116,9 +116,9 @@ func get_sides_material() -> Material:
 		return null
 
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_sides
-		else STUtils.get_material(sides_type, sides_material)
+		else STUtilsMaterials.get_material(sides_type, sides_material)
 		)
 
 
@@ -152,9 +152,9 @@ func get_back_material() -> Material:
 		return null
 
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_back
-		else STUtils.get_material(back_type, back_material)
+		else STUtilsMaterials.get_material(back_type, back_material)
 		)
 
 
@@ -188,9 +188,9 @@ func get_bottom_material() -> Material:
 		return null
 
 	return (
-		STUtils.get_material(override_type, override_material)
+		STUtilsMaterials.get_material(override_type, override_material)
 		if override_apply_to_bottom
-		else STUtils.get_material(bottom_type, bottom_material)
+		else STUtilsMaterials.get_material(bottom_type, bottom_material)
 		)
 
 
