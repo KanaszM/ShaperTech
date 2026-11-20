@@ -17,6 +17,7 @@ class_name STWall extends Line2D
 @export_subgroup("Nodes", "build_nodes_")
 @export var build_nodes_in_editor: bool
 @export var build_nodes_deferred: bool = true
+@export var build_nodes_visible: bool = false
 
 @export_group("Parent", "parent_")
 @export var parent_custom_node: Node
@@ -60,6 +61,7 @@ func build() -> void:
 	_update_back()
 	_update_mesh()
 	_update_collision()
+	_update_node_visibility()
 	#endregion
 
 
@@ -398,6 +400,12 @@ func _update_collision() -> void:
 		build_nodes_in_editor,
 		build_nodes_deferred
 		)
+
+
+func _update_node_visibility() -> void:
+	var mesh_was_visible: bool = _mesh.visible
+	visible = STUtils.get_node_visibility_after_build(self, build_nodes_visible)
+	_mesh.visible = mesh_was_visible
 
 
 func _set_data(arg: STWallData) -> void:

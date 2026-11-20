@@ -14,6 +14,7 @@ resources. It does not generate a mesh of its own.
 | `position: Vector2` (built-in) | `Vector2.ZERO` | Standard Godot 2D transform; moves all descendant shapers' authoring origin, same as any other `Node2D` parent |
 | `modulate: Color` (built-in) | `Color.WHITE` | Tints all descendant shapers' surfaces, blended with their own `_modulate` settings |
 | `height_offset: float` | `0.0` | Adds a 3D-unit vertical offset to all descendant shapers |
+| `shaper_nodes_visible_override` | `INHERIT` | Forces every descendant shaper's 2D node visible or hidden after a build, overriding its own `build_nodes_visible` |
 | `build_on_ready: bool` | `true` | Whether the outermost container builds its subtree on startup |
 | `build() -> void` / Build button | N/A | Immediately requests builds throughout the subtree |
 
@@ -113,6 +114,33 @@ ancestor containers explicitly at build time and bakes the result into vertex
 colors. Like `height_offset`, this is read from ancestors on every build and
 never written into shared resources, so the same material can be reused by
 shapers under different containers without side effects.
+
+## Shaper node visibility override
+
+Every shaper has its own `build_nodes_visible` setting (default `false`),
+which controls whether its 2D authoring node (the `Polygon2D`/`Line2D` itself,
+not the generated 3D mesh) stays visible once a build finishes. Builds hide it
+by default, since the 2D node is only drawing/authoring data; the generated
+mesh is the actual output.
+
+`shaper_nodes_visible_override` lets a container force the same choice onto
+every descendant shaper, regardless of each one's own `build_nodes_visible`:
+
+| Value | Effect on every descendant shaper |
+| --- | --- |
+| `INHERIT` (default) | No effect; each shaper keeps using its own `build_nodes_visible` |
+| `VISIBLE` | Every descendant shaper's 2D node stays visible after a build |
+| `HIDDEN` | Every descendant shaper's 2D node is hidden after a build |
+
+Like `height_offset` and `modulate`, this is read from ancestors on every
+build. Unlike those two, it does not blend across nested containers: the
+**nearest** ancestor container with a non-`INHERIT` value wins, so an inner
+container can opt back out of an outer container's override for its own
+descendants.
+
+This override never changes the generated 3D mesh's visibility, which keeps
+following `geometry_sync_visibility` and the authoring node's own visibility
+state at build time, independent of this setting.
 
 ## Startup precedence
 

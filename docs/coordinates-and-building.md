@@ -92,6 +92,15 @@ All four shaper nodes have these properties:
 | `build_automatic_interval` | `0.5` seconds | Timer period; minimum enforced interval is `0.001` |
 | `build_nodes_in_editor` | `false` | Gives generated mesh/timer/collision nodes edited-scene ownership |
 | `build_nodes_deferred` | `true` | Defers output-node addition and owner assignment |
+| `build_nodes_visible` | `false` | Whether the 2D authoring node itself stays visible after a build |
+
+`build_nodes_visible` only affects the shaper's own 2D node (the
+`Polygon2D`/`Line2D` you edit), not the generated 3D mesh, which keeps
+following `geometry_sync_visibility` as usual (see
+[Shared geometry settings](#shared-geometry-settings) above). An `STContainer`
+ancestor can force this on or off for every descendant shaper via
+`shaper_nodes_visible_override`; see
+[Containers](containers.md#shaper-node-visibility-override).
 
 `ShaperTech.BuildOnReadyType`:
 

@@ -7,6 +7,7 @@ enum BuildMode {MANUAL, AUTOMATIC_EDITOR_ONLY, AUTOMATIC_ALWAYS}
 enum PresetType {NONE, CIRCLE, RECTANGLE, TORUS}
 enum MaterialType {SOLID, TRANSPARENT, DISABLED}
 enum MaterialReverseFacesMode {DISABLED, ENABLED, AUTOMATIC}
+enum NodeVisibilityOverride {INHERIT, VISIBLE, HIDDEN}
 #endregion
 
 #region Constants
