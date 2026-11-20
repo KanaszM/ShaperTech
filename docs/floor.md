@@ -60,6 +60,7 @@ height: overlapping coplanar faces can flicker.
 | `build() -> void` | Rebuilds the floor and its collision |
 | `get_random_point() -> Vector2` | Area-weighted point in the local, unscaled drawn polygon |
 | `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none |
+| `get_collision_shape() -> CollisionShape3D` | Currently generated collision shape, or `null` if none |
 | `STFloorData.get_top_position() -> float` | `geometry_distance` only |
 
 The data height getter excludes geometry offsets, container offsets, and scene

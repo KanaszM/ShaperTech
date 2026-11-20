@@ -154,6 +154,7 @@ tree access is required and safe in your caller's context.
 | All four shapers | `build() -> void` | Recreates current output; does not return a mesh |
 | `STContainer` | `build() -> void` | Builds its descendants recursively |
 | All four shapers | `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none exists |
+| All four shapers | `get_collision_shape() -> CollisionShape3D` | Currently generated collision shape, or `null` if none exists |
 | `STPolygon`, `STFloor` | `get_random_point() -> Vector2` | Local drawn point, sampled by polygon area; zero if unusable |
 | `STSlope` | `get_polygon_points() -> PackedVector2Array` | Last-built local rectangular footprint, four points |
 | `STSlope` | `get_polygon_border() -> PackedVector2Array` | Same footprint, closed with a fifth point |
@@ -162,8 +163,11 @@ tree access is required and safe in your caller's context.
 
 `get_collision()` returns whatever `StaticBody3D` currently exists under the
 generated mesh node, independent of whether collision is enabled; use it to
-toggle collision on demand (for example, disabling its `CollisionShape3D` or
-zeroing its `collision_layer`/`collision_mask`) without calling `build()`.
+toggle collision on demand (for example, via `get_collision_shape().disabled`
+or by zeroing its `collision_layer`/`collision_mask`) without calling
+`build()`. `get_collision_shape()` is a shortcut for the body's
+`CollisionShape3D` child, since `StaticBody3D` itself has no `disabled`
+property.
 Returns `null` before the first build, or whenever `data.collision_enabled`
 (or its in-editor counterpart) was off during the last build.
 

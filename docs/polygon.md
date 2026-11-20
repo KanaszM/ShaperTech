@@ -101,6 +101,7 @@ operation.
 | `build() -> void` | Rebuilds output and collision from current settings |
 | `get_random_point() -> Vector2` | Samples the local drawn polygon by triangle area; returns zero if no positive area is available |
 | `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none |
+| `get_collision_shape() -> CollisionShape3D` | Currently generated collision shape, or `null` if none |
 
 `get_random_point()` does not require a prior build. Its result has not been
 rotated, divided by `geometry_scale`, skewed, or placed in 3D.

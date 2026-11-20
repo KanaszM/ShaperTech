@@ -33,3 +33,7 @@
   `STFloor`, `STSlope`, `STWall`), returning the currently generated
   collision body (or `null` if none exists), so collision can be enabled or
   disabled on demand without requiring a full rebuild.
+- Added `get_collision_shape() -> CollisionShape3D` to all four shapers, a
+  shortcut for the generated collision body's `CollisionShape3D` child (or
+  `null` if none exists), since `StaticBody3D` itself has no `disabled`
+  property to toggle.

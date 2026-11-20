@@ -24,6 +24,30 @@ static func add_generated_node(
 			origin.owner = parent.get_tree().edited_scene_root
 
 
+static func get_collision(origin: MeshInstance3D) -> StaticBody3D:
+	if not is_instance_valid(origin):
+		return null
+	
+	for child: Node in origin.get_children():
+		if child is StaticBody3D:
+			return child as StaticBody3D
+	
+	return null
+
+
+static func get_collision_shape(origin: MeshInstance3D) -> CollisionShape3D:
+	var collision_body: StaticBody3D = get_collision(origin)
+	
+	if not is_instance_valid(collision_body):
+		return null
+	
+	for child: Node in collision_body.get_children():
+		if child is CollisionShape3D:
+			return child as CollisionShape3D
+	
+	return null
+
+
 static func update_collision(
 	origin: MeshInstance3D,
 	enabled: bool,

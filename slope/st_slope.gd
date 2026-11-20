@@ -93,14 +93,11 @@ func get_polygon_border() -> PackedVector2Array:
 
 
 func get_collision() -> StaticBody3D:
-	if not is_instance_valid(_mesh):
-		return null
-	
-	for child: Node in _mesh.get_children():
-		if child is StaticBody3D:
-			return child
-	
-	return null
+	return STUtilsNodes.get_collision(_mesh)
+
+
+func get_collision_shape() -> CollisionShape3D:
+	return STUtilsNodes.get_collision_shape(_mesh)
 #endregion
 
 #region Private Methods
