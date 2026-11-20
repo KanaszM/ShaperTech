@@ -68,6 +68,7 @@ height. See [Materials and UVs](materials-and-uvs.md).
 | --- | --- |
 | `build() -> void` | Rebuilds all segment surfaces and collision |
 | `get_calculated_points() -> PackedVector2Array` | Cached points after geometry rotation and origin/offset addition, but before division by scale |
+| `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none |
 | `STWallData.get_top_position() -> float` | Nominal `geometry_distance + geometry_height` |
 
 Call `build()` before using cached points. Divide `get_calculated_points()`

@@ -90,6 +90,17 @@ func get_polygon_points() -> PackedVector2Array:
 
 func get_polygon_border() -> PackedVector2Array:
 	return _polygon_border
+
+
+func get_collision() -> StaticBody3D:
+	if not is_instance_valid(_mesh):
+		return null
+	
+	for child: Node in _mesh.get_children():
+		if child is StaticBody3D:
+			return child
+	
+	return null
 #endregion
 
 #region Private Methods

@@ -29,3 +29,7 @@
   `STUtilsPolygon`, and `STUtilsPresets`. There is no longer a single
   `STUtils` class; every call site now calls the relevant `STUtilsXxx` class
   directly instead of through a shared facade.
+- Added `get_collision() -> StaticBody3D` to all four shapers (`STPolygon`,
+  `STFloor`, `STSlope`, `STWall`), returning the currently generated
+  collision body (or `null` if none exists), so collision can be enabled or
+  disabled on demand without requiring a full rebuild.

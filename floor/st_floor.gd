@@ -105,6 +105,17 @@ func build() -> void:
 
 func get_random_point() -> Vector2:
 	return STUtilsPolygon.get_random_polygon_point(polygon)
+
+
+func get_collision() -> StaticBody3D:
+	if not is_instance_valid(_mesh):
+		return null
+	
+	for child: Node in _mesh.get_children():
+		if child is StaticBody3D:
+			return child
+	
+	return null
 #endregion
 
 #region Private Methods

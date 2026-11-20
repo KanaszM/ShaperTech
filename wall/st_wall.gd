@@ -64,6 +64,17 @@ func build() -> void:
 
 func get_calculated_points() -> PackedVector2Array:
 	return _points
+
+
+func get_collision() -> StaticBody3D:
+	if not is_instance_valid(_mesh):
+		return null
+	
+	for child: Node in _mesh.get_children():
+		if child is StaticBody3D:
+			return child
+	
+	return null
 #endregion
 
 #region Private Methods

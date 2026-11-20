@@ -123,6 +123,7 @@ as well as the visible mesh.
 | `build() -> void` | Rebuilds geometry, footprint, output nodes, and collision |
 | `get_polygon_points() -> PackedVector2Array` | Four local footprint points from the most recent build |
 | `get_polygon_border() -> PackedVector2Array` | The same footprint with its first point repeated at the end |
+| `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none |
 | `STSlopeData.get_top_position() -> float` | Nominal `geometry_distance + geometry_height` |
 
 The footprint uses original local line points and a drawing-space half-width of
