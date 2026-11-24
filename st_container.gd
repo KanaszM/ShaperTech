@@ -11,11 +11,14 @@ class_name STContainer extends Node2D
 #region Public Methods
 func build() -> void:
 	_build_children(self)
+	
+	if not Engine.is_editor_hint():
+		modulate = Color.TRANSPARENT
 #endregion
 
 #region Private Methods
 func _ready() -> void:
-	if build_on_ready and not STUtilsHierarchy.has_container_ancestor(self):
+	if build_on_ready:
 		build()
 
 

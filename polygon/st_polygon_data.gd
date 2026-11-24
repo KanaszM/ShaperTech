@@ -20,7 +20,7 @@ class_name STPolygonData extends Resource
 @export_range(-10.0, 10.0, 0.001, "or_greater", "or_less") var geometry_skew_bottom_y: float
 
 @export_group("Collision", "collision_")
-@export var collision_enabled: bool
+@export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool
 @export_flags_3d_physics var collision_layer: int = ShaperTech.DEFAULT_COLLISION_LAYER
 @export_flags_3d_physics var collision_mask: int = ShaperTech.DEFAULT_COLLISION_MASK

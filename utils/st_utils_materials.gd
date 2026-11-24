@@ -18,6 +18,7 @@ static func get_modulated_material(material: Material, modulate: Color) -> Mater
 		return material
 	
 	var modulated_material: BaseMaterial3D = material.duplicate() as BaseMaterial3D
+	
 	modulated_material.vertex_color_use_as_albedo = true
 	
 	return modulated_material
