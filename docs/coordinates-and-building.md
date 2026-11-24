@@ -14,8 +14,9 @@ Drawing coordinates describe the horizontal footprint:
 | 2D Y | 3D Z |
 | Geometry height/profile | 3D Y |
 
-Let `S` be `geometry_scale`, `R` the rotation from `geometry_rotation`, `p` a
-local polygon or line point, and `O` the selected authoring origin:
+Let `S` be `geometry_scale`, `R` the rotation from `geometry_rotation` plus the
+sum of ancestor `STContainer.rotation`, `p` a local polygon or line point, and
+`O` the selected authoring origin:
 
 ```text
 horizontal_point = (O + Vector2(offset.x, offset.z) + R * p) / S
@@ -45,10 +46,12 @@ For a desired horizontal move of 2 units at the default scale, use an X or Z
 geometry offset of `64`, not `2`. For a vertical move of 2 units, use Y offset
 `2`, distance `2`, or a container height offset of `2`.
 
-Node2D rotation and scale are not applied as a complete authoring transform by
-the conversion code. Use `geometry_rotation` and the explicit geometry controls
-for predictable output; do not assume rotating/scaling the authoring node is
-equivalent to rotating/scaling the generated mesh.
+Node2D rotation and scale on the shaper itself are not applied as a complete
+authoring transform by the conversion code; use `geometry_rotation` and the
+explicit geometry controls for predictable local output. An ancestor
+`STContainer`'s `rotation` is the one exception: it is added to
+`geometry_rotation` for every descendant shaper, so rotating a container also
+rotates the generated geometry's orientation, not just its position.
 
 ## Parent and origin
 

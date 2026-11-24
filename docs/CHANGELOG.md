@@ -37,3 +37,8 @@
   shortcut for the generated collision body's `CollisionShape3D` child (or
   `null` if none exists), since `StaticBody3D` itself has no `disabled`
   property to toggle.
+- Fixed shapers ignoring an ancestor `STContainer`'s `rotation`: generated
+  geometry's position already followed container rotation, but its
+  orientation did not. `STContainer.rotation` is now added to
+  `geometry_rotation` for every descendant shaper via a new
+  `STUtilsHierarchy.get_container_rotation()` helper.

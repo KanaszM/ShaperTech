@@ -186,7 +186,9 @@ func _update_geometry_and_tools() -> void:
 		return
 	
 	_rotation_transform = Transform2D(
-		deg_to_rad(data.geometry_rotation + _rotation_offset), Vector2.ZERO
+		deg_to_rad(data.geometry_rotation + _rotation_offset)
+		+ STUtilsHierarchy.get_container_rotation(self),
+		Vector2.ZERO
 		)
 	
 	var origin: Vector2 = _parent_origin + Vector2(

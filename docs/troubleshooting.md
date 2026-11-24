@@ -55,8 +55,10 @@ height values are already in 3D units. Verify that geometry offset X/Z and Y hav
 not been treated as identical units.
 
 Check `parent_custom_node`, `parent_sync_position`, ancestor container offsets,
-and inherited output-parent transforms. Start with identity transforms. Do not
-assume Node2D rotation/scale are converted as a complete transform.
+and inherited output-parent transforms. Start with identity transforms. A
+shaper's own Node2D rotation/scale is not converted as a complete transform,
+but an ancestor `STContainer`'s `rotation` is added to `geometry_rotation`
+automatically.
 
 The [coordinate guide](coordinates-and-building.md) documents the exact origin
 branches, including the Node3D-parent scale behavior.

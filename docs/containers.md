@@ -12,18 +12,24 @@ resources. It does not generate a mesh of its own.
 | Member | Default | Purpose |
 | --- | --- | --- |
 | `position: Vector2` (built-in) | `Vector2.ZERO` | Standard Godot 2D transform; moves all descendant shapers' authoring origin, same as any other `Node2D` parent |
+| `rotation: float` (built-in) | `0.0` | Standard Godot 2D transform; also added to every descendant shaper's `geometry_rotation` so generated geometry rotates to match |
 | `modulate: Color` (built-in) | `Color.WHITE` | Tints all descendant shapers' surfaces, blended with their own `_modulate` settings |
 | `height_offset: float` | `0.0` | Adds a 3D-unit vertical offset to all descendant shapers |
 | `build_on_ready: bool` | `true` | Whether the outermost container builds its subtree on startup |
 | `build() -> void` / Build button | N/A | Immediately requests builds throughout the subtree |
 
-`position` and `modulate` are the regular built-in `Node2D`/`CanvasItem`
-properties, not custom exports. They cascade to descendant shapers the normal
-Godot way: a shaper's `global_position` already reflects every `Node2D`
-ancestor's `position`/`rotation`/`scale`, including any `STContainer` between
-it and the scene root. `height_offset` has no built-in equivalent (there is no
-third 2D axis), so it remains a dedicated plugin property read explicitly at
-build time.
+`position`, `rotation`, and `modulate` are the regular built-in
+`Node2D`/`CanvasItem` properties, not custom exports. `position` cascades to
+descendant shapers the normal Godot way: a shaper's `global_position` already
+reflects every `Node2D` ancestor's `position`/`rotation`/`scale`, including any
+`STContainer` between it and the scene root. `rotation` additionally needs an
+explicit cascade, since the conversion code builds geometry from local drawing
+points rather than a full authoring transform;
+`STUtilsHierarchy.get_container_rotation()` sums every ancestor
+`STContainer`'s `rotation` and adds it to each descendant shaper's
+`geometry_rotation` at build time. `height_offset` has no built-in equivalent
+(there is no third 2D axis), so it remains a dedicated plugin property read
+explicitly at build time.
 
 Unlike shaper startup settings, the container's `build_on_ready` is a Boolean.
 It does not have separate editor-only/runtime modes.

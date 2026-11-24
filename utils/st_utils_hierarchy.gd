@@ -40,6 +40,19 @@ static func get_container_modulate(origin: Node) -> Color:
 	return modulate
 
 
+static func get_container_rotation(origin: Node) -> float:
+	var rotation_value: float = 0.0
+	var ancestor: Node = origin.get_parent()
+	
+	while ancestor != null:
+		if ancestor is STContainer:
+			rotation_value += (ancestor as STContainer).rotation
+		
+		ancestor = ancestor.get_parent()
+	
+	return rotation_value
+
+
 static func get_parent_origin(
 	origin: Node2D,
 	parent: Node,
