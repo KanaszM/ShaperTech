@@ -117,7 +117,7 @@ func get_collision_shape() -> CollisionShape3D:
 
 #region Private Methods
 func _notification(what: int) -> void:
-	if not _is_editor or _mesh == null or data == null:
+	if _mesh == null or data == null:
 		return
 	
 	match what:
