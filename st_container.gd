@@ -47,6 +47,9 @@ func _build_children(origin: Node) -> void:
 		elif child is STAnchor3D:
 			(child as STAnchor3D).build()
 		
+		elif child is STMarker:
+			(child as STMarker).build()
+		
 		_build_children(child)
 
 

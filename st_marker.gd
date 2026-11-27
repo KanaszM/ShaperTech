@@ -7,6 +7,7 @@ const NAME: String = "STMarker"
 #endregion
 
 #region Exports
+@export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var height: float: set = _set_height
 
 @export_group("Parent", "parent_")
@@ -21,9 +22,17 @@ const NAME: String = "STMarker"
 
 #region Private Variables
 var _is_editor: bool
+var _indicator: MeshInstance3D
 #endregion
 
 #region Public Methods
+func build() -> void:
+	if not _is_editor:
+		return
+	
+	_update_indicator()
+
+
 func get_transform_3d() -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, get_rotation_3d()), get_position_3d())
 
@@ -96,6 +105,66 @@ func _draw() -> void:
 func _set_height(arg: float) -> void:
 	height = arg
 	queue_redraw()
+
+
+func _update_indicator() -> void:
+	if not is_instance_valid(_indicator):
+		_indicator = MeshInstance3D.new()
+		STUtilsNodes.add_generated_node(_indicator, self)
+	
+	_indicator.mesh = _get_indicator_mesh()
+	_indicator.global_transform = get_transform_3d()
+
+
+func _get_indicator_mesh() -> ArrayMesh:
+	var array_mesh: ArrayMesh = ArrayMesh.new()
+	var surface_tool: SurfaceTool = SurfaceTool.new()
+	var arrow_length: float = ShaperTech.DEFAULT_MARKER_ARROW_LENGTH / geometry_scale
+	var origin_radius: float = ShaperTech.MARKER_ORIGIN_DOT_RADIUS / geometry_scale
+	var arrow_tip: Vector3 = Vector3.RIGHT * arrow_length
+	var arrow_head_a: Vector3 = arrow_tip + (
+		Vector3.LEFT.rotated(Vector3.UP, -ShaperTech.MARKER_ARROW_HEAD_ANGLE)
+		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		)
+	var arrow_head_b: Vector3 = arrow_tip + (
+		Vector3.LEFT.rotated(Vector3.UP, ShaperTech.MARKER_ARROW_HEAD_ANGLE)
+		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		)
+	
+	surface_tool.begin(Mesh.PRIMITIVE_LINES)
+	surface_tool.set_material(_get_indicator_material())
+	
+	surface_tool.set_color(ShaperTech.MARKER_COLOR_ORIGIN)
+	surface_tool.add_vertex(Vector3.LEFT * origin_radius)
+	surface_tool.add_vertex(Vector3.RIGHT * origin_radius)
+	surface_tool.add_vertex(Vector3.FORWARD * origin_radius)
+	surface_tool.add_vertex(Vector3.BACK * origin_radius)
+	
+	surface_tool.set_color(ShaperTech.MARKER_COLOR_DIRECTION)
+	surface_tool.add_vertex(Vector3.ZERO)
+	surface_tool.add_vertex(arrow_tip)
+	surface_tool.add_vertex(arrow_tip)
+	surface_tool.add_vertex(arrow_head_a)
+	surface_tool.add_vertex(arrow_tip)
+	surface_tool.add_vertex(arrow_head_b)
+	
+	surface_tool.set_color(ShaperTech.MARKER_COLOR_HEIGHT)
+	surface_tool.add_vertex(Vector3.DOWN * height)
+	surface_tool.add_vertex(Vector3.ZERO)
+	
+	surface_tool.commit(array_mesh)
+	
+	return array_mesh
+
+
+func _get_indicator_material() -> StandardMaterial3D:
+	var indicator_material: StandardMaterial3D = StandardMaterial3D.new()
+	
+	indicator_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	indicator_material.vertex_color_use_as_albedo = true
+	indicator_material.no_depth_test = true
+	
+	return indicator_material
 
 
 func _to_string() -> String:
