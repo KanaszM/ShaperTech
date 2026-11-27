@@ -13,6 +13,8 @@ and at runtime.
 | `STSlope` | Exactly two line points | A ramp with width, curves, and adjustable low corners |
 | `STWall` | A line with two or more points | A zero-thickness wall with front and back faces |
 | `STContainer` | A hierarchy of shapers | A recursively built group with additive height offsets |
+| `STMarker` | A single point, with rotation and height | A live `Transform3D` for positioning a 3D node |
+| `STAnchor3D` | A `Node3D` holding manually-placed 3D nodes | Repositions itself to match its 2D ancestry, so its children follow along |
 
 ## Start here
 
@@ -38,6 +40,8 @@ Use an `STContainer` to build several shapers together.
 | [Wall](docs/wall.md) | Polylines, two-sided surfaces, and skew |
 | [Materials and UVs](docs/materials-and-uvs.md) | Surface groups, overrides, tiling, direction, and winding |
 | [Containers](docs/containers.md) | Recursive builds, startup precedence, and height offsets |
+| [Markers](docs/markers.md) | Converting a 2D marker's position, rotation, and height into a 3D transform |
+| [Anchors 3D](docs/anchors-3d.md) | Keeping manually-placed 3D nodes in sync with a 2D container |
 | [Scripting](docs/scripting.md) | Runtime construction, resource sharing, and public methods |
 | [Troubleshooting](docs/troubleshooting.md) | Missing geometry, placement, textures, and performance |
 | [Architecture](docs/architecture.md) | Class responsibilities and the mesh-building pipeline |

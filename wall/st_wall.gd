@@ -2,20 +2,14 @@
 @tool
 class_name STWall extends Line2D
 
+#region Constants
+const NAME: String = "STWall"
+#endregion
+
 #region Exports
-@export_tool_button("Build", "MeshInstance3D") var tool_call_build: Callable = build
+@export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var data: STWallData: set = _set_data
 @export var materials: STWallMaterials: set = _set_materials
-
-@export_group("Build", "build_")
-@export var build_on_ready: ShaperTech.BuildOnReadyType
-@export var build_mode: ShaperTech.BuildMode
-@export_range(0.001, 10.0, 0.001, "or_greater")
-var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
-
-@export_subgroup("Nodes", "build_nodes_")
-@export var build_nodes_in_editor: bool
-@export var build_nodes_deferred: bool = true
 
 @export_group("Parent", "parent_")
 @export var parent_custom_node: Node
@@ -31,7 +25,6 @@ var _parent_origin: Vector2
 var _mesh: STMesh
 var _array_mesh: ArrayMesh
 var _surface_tool: SurfaceTool
-var _update_timer: STTimer
 
 var _points: PackedVector2Array
 var _points_size: int
@@ -87,13 +80,6 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
-	
-	if STUtilsHierarchy.has_container_ancestor(self):
-		return
-	
-	match build_on_ready:
-		ShaperTech.BuildOnReadyType.EDITOR_ONLY when _is_editor: build()
-		ShaperTech.BuildOnReadyType.ALWAYS: build()
 
 
 func _update_resources() -> void:
@@ -107,40 +93,22 @@ func _update_resources() -> void:
 func _update_parent() -> void:
 	_parent = self if parent_custom_node == null else parent_custom_node
 	_parent_origin = STUtilsHierarchy.get_parent_origin(
-		self,
-		_parent,
-		parent_sync_position,
-		data.geometry_scale
+		self, _parent, parent_sync_position, data.geometry_scale
 		)
 
 
 func _update_nodes() -> void:
-	_mesh = STUtilsNodes.update_mesh_node(
-		self,
-		_parent,
-		_mesh,
-		build_nodes_in_editor,
-		build_nodes_deferred
-		)
-	_update_timer = STUtilsNodes.update_timer_node(
-		self,
-		_parent,
-		_update_timer,
-		build_mode,
-		build_automatic_interval,
-		build_nodes_in_editor,
-		build_nodes_deferred
-		)
+	_mesh = STUtilsNodes.update_mesh_node(self, _parent, _mesh)
 
 
 func _update_geometry_and_tools() -> void:
 	_points_size = points.size()
 	
-	if _points_size < 2:
+	if _points_size < ShaperTech.MIN_WALL_POINTS:
 		return
 	
 	if data.geometry_scale <= 0.0:
-		push_error("STWall geometry_scale must be greater than zero.")
+		push_error(ShaperTech.ERROR_GEOMETRY_SCALE_MUST_BE_POSITIVE % NAME)
 		return
 	
 	var rotation_transform: Transform2D = Transform2D(
@@ -183,7 +151,9 @@ func _update_front() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(front_material, front_modulate))
+	_surface_tool.set_material(
+		STUtilsMaterials.get_modulated_material(front_material, front_modulate)
+		)
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale
@@ -285,7 +255,9 @@ func _update_back() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(back_material, back_modulate))
+	_surface_tool.set_material(
+		STUtilsMaterials.get_modulated_material(back_material, back_modulate)
+		)
 	
 	for point_idx: int in range(_points_size - 1):
 		var point_0: Vector2 = _points[point_idx] / data.geometry_scale
@@ -404,8 +376,6 @@ func _update_collision() -> void:
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,
 		data.collision_mask,
-		build_nodes_in_editor,
-		build_nodes_deferred
 		)
 
 
@@ -415,4 +385,11 @@ func _set_data(arg: STWallData) -> void:
 
 func _set_materials(arg: STWallMaterials) -> void:
 	materials = STWallMaterials.new() if arg == null else arg
+
+
+func _to_string() -> String:
+	var height: float = data.geometry_height if data != null else 0.0
+	var scale: float = data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE
+	
+	return "%s(points: %d, height: %.2f, scale: %.2f)" % [NAME, _points_size, height, scale]
 #endregion

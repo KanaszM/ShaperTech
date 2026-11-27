@@ -2,8 +2,12 @@
 @tool
 class_name STContainer extends Node2D
 
+#region Constants
+const NAME: String = "STContainer"
+#endregion
+
 #region Exports
-@export_tool_button("Build", "MeshInstance3D") var tool_call_build: Callable = build
+@export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var height_offset: float
 @export var build_on_ready: bool = true
 #endregion
@@ -40,5 +44,12 @@ func _build_children(origin: Node) -> void:
 		elif child is STFloor:
 			(child as STFloor).build()
 		
+		elif child is STAnchor3D:
+			(child as STAnchor3D).build()
+		
 		_build_children(child)
+
+
+func _to_string() -> String:
+	return "%s(children: %d, height_offset: %.2f)" % [NAME, get_child_count(), height_offset]
 #endregion

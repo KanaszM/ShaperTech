@@ -36,7 +36,7 @@ static func get_polygon_reverse_faces(
 		if mode != ShaperTech.MaterialReverseFacesMode.AUTOMATIC:
 			return get_reverse_faces(mode)
 		
-		if indices.size() < 3:
+		if indices.size() < ShaperTech.TRIANGLE_INDEX_COUNT:
 			return false
 		
 		var p0: Vector2 = points[indices[0]]

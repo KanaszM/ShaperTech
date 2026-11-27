@@ -31,8 +31,8 @@ points rather than a full authoring transform;
 (there is no third 2D axis), so it remains a dedicated plugin property read
 explicitly at build time.
 
-Unlike shaper startup settings, the container's `build_on_ready` is a Boolean.
-It does not have separate editor-only/runtime modes.
+`build_on_ready` is a simple Boolean: it either builds the subtree at startup
+or it does not, with no separate editor-only/runtime modes.
 
 > **Migration note:** existing scenes that saved an `STContainer` node as type
 > `Node` must have that node's type changed to `Node2D` (and `position`
@@ -92,8 +92,7 @@ involved. Nested containers compose the same way Godot always composes nested
 2D transforms.
 
 Editing `height_offset` does not itself trigger a build. Press Build on the
-container to update the whole subtree, or allow existing shaper timers to update
-their outputs individually.
+container to update the whole subtree.
 
 ## Modulate blending
 
@@ -122,22 +121,17 @@ shapers under different containers without side effects.
 
 ## Startup precedence
 
-Godot readies child nodes before parents. Every shaper checks for a container
-ancestor and skips its own startup build when one exists. Nested containers also
-skip their own `_ready()` build when another container is above them.
+Godot readies child nodes before parents. Shapers never build on their own
+`_ready()`; only `STContainer.build_on_ready` can trigger a build at startup,
+and it does so by calling `build()` explicitly on its descendants.
 
-| Outermost container | Descendant startup settings | Startup outcome |
-| --- | --- | --- |
-| `build_on_ready = true` | Any | Builds the whole subtree, including nested containers whose flag is false |
-| `build_on_ready = false` | Any | No descendant startup builds through these `_ready()` policies |
+| Outermost container | Startup outcome |
+| --- | --- |
+| `build_on_ready = true` | Builds the whole subtree, including nested containers whose flag is false |
+| `build_on_ready = false` | No descendant startup builds are requested by these classes |
 
 Calling `build()` manually always builds that subtree, independent of all
 `build_on_ready` settings.
-
-The override covers **startup only**. Child `build_mode` and
-`build_automatic_interval` still govern their timers once they have been built.
-An outer container set to false is not a master pause switch for timers already
-running or saved with generated nodes.
 
 ## Recommended usage
 
@@ -147,5 +141,12 @@ output under a stable destination rather than moving its authoring nodes or
 changing output parents after generation.
 
 Use manual builds while making a large batch of edits, then rebuild the
-container once. If automatic editor rebuilding is useful, choose an interval
-appropriate to the number and complexity of shapers.
+container once.
+
+## Manually-placed 3D nodes
+
+A container's `position`/`rotation`/`height_offset` only affect shapers: a
+plain `Node3D` you place by hand under a container is not translated when the
+container moves, since there is no automatic 2D-to-3D transform inheritance.
+Nest an [`STAnchor3D`](anchors-3d.md) between the container and your manual 3D
+content instead; rebuilding the container keeps it in sync.

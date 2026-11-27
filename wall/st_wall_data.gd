@@ -2,6 +2,10 @@
 @tool
 class_name STWallData extends Resource
 
+#region Constants
+const NAME: String = "STWallData"
+#endregion
+
 #region Exports
 @export_group("Geometry", "geometry_")
 @export_range(-100.0, 100.0, 0.001, "or_greater", "or_less") var geometry_distance: float
@@ -14,7 +18,8 @@ class_name STWallData extends Resource
 @export var geometry_position_offset: Vector3
 @export var geometry_sync_visibility: bool = true
 @export_range(
-	0.001, 128.0, 0.001, "or_greater"
+	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
 @export_group("Collision", "collision_")
@@ -27,4 +32,9 @@ class_name STWallData extends Resource
 #region Public Methods
 func get_top_position() -> float:
 	return geometry_distance + geometry_height
+#endregion
+
+#region Private Methods
+func _to_string() -> String:
+	return "%s(height: %.2f, scale: %.2f)" % [NAME, geometry_height, geometry_scale]
 #endregion

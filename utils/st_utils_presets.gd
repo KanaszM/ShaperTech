@@ -3,15 +3,11 @@ class_name STUtilsPresets extends RefCounted
 
 #region Static Methods
 static func get_circle_points(
-	center: Vector2,
-	radius: float,
-	angle_to: float,
-	angle_from: float,
-	detail: int,
+	center: Vector2, radius: float, angle_to: float, angle_from: float, detail: int
 	) -> PackedVector2Array:
 		var points: PackedVector2Array
 		
-		if radius <= 0.0 or detail < 3:
+		if radius <= 0.0 or detail < ShaperTech.MIN_POLYGON_POINTS:
 			return points
 		
 		if angle_to != TAU:
@@ -31,10 +27,7 @@ static func get_circle_points(
 
 
 static func get_rectangle_points(
-	center: Vector2,
-	size: Vector2,
-	corner_radius: float,
-	corner_segments: int,
+	center: Vector2, size: Vector2, corner_radius: float, corner_segments: int
 	) -> PackedVector2Array:
 		var points: PackedVector2Array
 		
@@ -86,14 +79,11 @@ static func get_rectangle_points(
 
 
 static func get_torus_points(
-	center: Vector2,
-	radius: float,
-	thickness: float,
-	detail: int,
+	center: Vector2, radius: float, thickness: float, detail: int
 	) -> PackedVector2Array:
 		var points: PackedVector2Array
 		
-		if radius <= 0.0 or thickness <= 0.0 or detail < 3:
+		if radius <= 0.0 or thickness <= 0.0 or detail < ShaperTech.MIN_POLYGON_POINTS:
 			return points
 		
 		var outer_radius: float = radius + thickness

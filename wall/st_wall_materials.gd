@@ -2,6 +2,10 @@
 @tool
 class_name STWallMaterials extends Resource
 
+#region Constants
+const NAME: String = "STWallMaterials"
+#endregion
+
 #region Exports / Constants (Front)
 @export_group("Front", "front_")
 @export var front_type: ShaperTech.MaterialType
@@ -104,4 +108,12 @@ func get_back_texture_direction() -> Vector2:
 
 func get_back_modulate() -> Color:
 	return override_modulate if override_apply_to_back else back_modulate
+#endregion
+
+#region Private Methods
+func _to_string() -> String:
+	var front_name: String = ShaperTech.MaterialType.keys()[front_type]
+	var back_name: String = ShaperTech.MaterialType.keys()[back_type]
+	
+	return "%s(front: %s, back: %s)" % [NAME, front_name, back_name]
 #endregion

@@ -15,7 +15,7 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 	var areas: PackedFloat64Array
 	var total_area: float = 0.0
 	
-	for triangle_idx: int in range(0, indices.size(), 3):
+	for triangle_idx: int in range(0, indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
 		total_area += get_triangle_area(
 			points[indices[triangle_idx]],
 			points[indices[triangle_idx + 1]],
@@ -26,7 +26,9 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 	if total_area <= 0.0:
 		return Vector2.ZERO
 	
-	var triangle: int = mini(areas.bsearch(randf() * total_area), areas.size() - 1) * 3
+	var triangle: int = (
+		mini(areas.bsearch(randf() * total_area), areas.size() - 1) * ShaperTech.TRIANGLE_INDEX_COUNT
+		)
 	
 	return get_triangle_point(
 		points[indices[triangle]],
@@ -36,10 +38,7 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 
 
 static func get_offsetted_polygon(
-	points: PackedVector2Array,
-	expand: bool,
-	distance: float,
-	join_type: Geometry2D.PolyJoinType,
+	points: PackedVector2Array, expand: bool, distance: float, join_type: Geometry2D.PolyJoinType
 	) -> PackedVector2Array:
 		if points.is_empty():
 			return PackedVector2Array()
@@ -52,8 +51,7 @@ static func get_offsetted_polygon(
 
 
 static func get_flipped_polygon(
-	points: PackedVector2Array,
-	horizontally: bool,
+	points: PackedVector2Array, horizontally: bool
 	) -> PackedVector2Array:
 		if points.is_empty():
 			return PackedVector2Array()

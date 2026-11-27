@@ -65,8 +65,8 @@ Offset distance is in drawing units. Join type is a Godot
 multiple polygons, only the first result is retained; an empty result clears
 the polygon. Review the outline after shrinking a narrow or concave shape.
 
-These tools modify `polygon`, not the generated mesh directly. Rebuild afterward
-or let an active automatic timer do so. The buttons do not create explicit
+These tools modify `polygon`, not the generated mesh directly. Rebuild
+afterward to see the change reflected. The buttons do not create explicit
 editor undo/redo actions.
 
 ## Presets

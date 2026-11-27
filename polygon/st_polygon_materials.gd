@@ -2,6 +2,10 @@
 @tool
 class_name STPolygonMaterials extends Resource
 
+#region Constants
+const NAME: String = "STPolygonMaterials"
+#endregion
+
 #region Exports / Constants (Top)
 @export_group("Top", "top_")
 @export var top_type: ShaperTech.MaterialType
@@ -150,4 +154,13 @@ func get_sides_texture_direction() -> Vector2:
 
 func get_sides_modulate() -> Color:
 	return override_modulate if override_apply_to_sides else sides_modulate
+#endregion
+
+#region Private Methods
+func _to_string() -> String:
+	var top_name: String = ShaperTech.MaterialType.keys()[top_type]
+	var bottom_name: String = ShaperTech.MaterialType.keys()[bottom_type]
+	var sides_name: String = ShaperTech.MaterialType.keys()[sides_type]
+	
+	return "%s(top: %s, bottom: %s, sides: %s)" % [NAME, top_name, bottom_name, sides_name]
 #endregion

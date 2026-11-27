@@ -15,7 +15,7 @@ Check the input and trigger before changing materials:
 | Polygon height | Positive if you expect a block; default is zero |
 | Material types | At least one relevant group is not DISABLED |
 | Slope flags | Exterior or inward-face flags enabled for the desired group |
-| Build trigger | Press Build, enable an appropriate startup policy, or start a timer with an initial build |
+| Build trigger | Press Build (tool button or `build()` call); nothing builds automatically |
 | Runtime view | A camera that sees the generated location and suitable lighting |
 
 An invalid build resets cached geometry and can clear previous visible output;
@@ -23,21 +23,14 @@ it does not preserve the previous successful shape as a fallback.
 
 ## Visible in the editor, missing when running
 
-Editor-generated mesh nodes are not owned/saved by default.
-Enable runtime building through an outer container, or through `ALWAYS` on a
-standalone shaper. `EDITOR_ONLY` does not build at runtime.
+Generated mesh and collision nodes are never owned/saved: they only exist for
+the current editor or game session. Nothing builds at runtime unless something
+calls `build()` there too.
 
-If a container exists above a shaper, that shaper's startup setting is ignored.
+Shapers never build on their own at startup; only `STContainer.build_on_ready`
+(or your own script) can trigger a build when the scene enters the tree.
 Check the **outermost** container's `build_on_ready`. If it is false, no
 descendant startup builds are requested by these classes.
-
-## Automatic rebuilding never starts
-
-Selecting a build mode does not create its timer immediately. Perform an initial
-build. Automatic editor-only mode is inactive in a running game. To stop or
-change a timer, change its settings and build again.
-
-Container `build_on_ready` is not a pause switch for existing timers.
 
 ## A surface vanishes from one side
 
@@ -62,6 +55,37 @@ automatically.
 
 The [coordinate guide](coordinates-and-building.md) documents the exact origin
 branches, including the Node3D-parent scale behavior.
+
+## A marker's indicator is missing, or a spawned object doesn't match it
+
+`STMarker`'s rotation/height indicator only draws in the editor; it is skipped
+entirely at runtime (`Engine.is_editor_hint()`), by design, not a bug.
+
+If a 3D node you positioned with `get_transform_3d()` doesn't match where the
+marker's indicator points, check that you read the transform *after* adding the
+marker to the scene tree (origin and ancestor offsets depend on tree context),
+and that you didn't cache the `Transform3D` somewhere and reuse it after moving
+the marker: there is no `build()` step here, so every call recomputes from
+current state, but a value you stored earlier does not update itself.
+[Markers](markers.md) covers the exact formula, including the rotation-sign
+relationship between the marker's 2D rotation and the resulting 3D yaw.
+
+## A manually-placed 3D node doesn't follow its container
+
+Check that it is actually parented under an `STAnchor3D`, not directly under
+the `STContainer` or some other plain `Node3D`: only an `STAnchor3D` repositions
+itself to match its nearest `Node2D` ancestor. Then check that `build()` ran
+after the move — on the anchor directly, its own **Build** tool button, or
+through an ancestor container's `build()`, which rebuilds every descendant
+`STAnchor3D` recursively. Moving the container alone does not retroactively
+move anything; there is no automatic 2D-to-3D transform inheritance.
+
+If it should also hide with the container, check that the container's
+built-in `visible` property (not its post-build runtime transparency) is what
+changed, and that `build()` ran afterward: `STAnchor3D` only copies
+`is_visible_in_tree()` from its nearest `Node2D` ancestor during `build()`,
+it does not track it continuously. [Anchors 3D](anchors-3d.md) covers this in
+full.
 
 ## Textures stretch, restart, or do not repeat
 
@@ -109,34 +133,12 @@ inside the editor. Rebuild after changing either setting.
 Generated collision uses the emitted surfaces and a static concave mesh; it is
 not a dynamic/convex solid.
 
-Generated `StaticBody3D`/`CollisionShape3D` nodes now follow the same ownership
-rule as the generated mesh/timer nodes: they are only given scene ownership
-(so they show up and survive a scene save/reload) when `build_nodes_in_editor`
-is also enabled on the shaper, same as the mesh node. With both
-`collision_enabled_in_editor` and `build_nodes_in_editor` on, rebuild once and
-the collision nodes should appear in the Scene tree and persist across reloads.
-With `build_nodes_in_editor` off, collision (like the mesh/timer nodes) is
-still generated and works in the running editor/game, but is not saved.
+Generated `StaticBody3D`/`CollisionShape3D` nodes are added as immediate
+children of the mesh and are never owned or saved with the scene, same as the
+mesh node itself: collision works in the running editor/game session but is
+regenerated on every build, never persisted.
 Rebuilding with collision disabled removes generated direct static bodies.
 Hiding a mesh does not disable physics.
-
-### The editor freezes while saving a scene with editor collision
-
-If the editor becomes unresponsive while saving a scene that has many shapers
-with `collision_enabled_in_editor` and `build_nodes_in_editor` on, it is likely
-because each enabled shaper now owns its own concave trimesh collision shape,
-and saving must serialize/process all of that geometry at once. Before saving:
-
-- Stop any `AUTOMATIC_EDITOR_ONLY`/`AUTOMATIC_ALWAYS` rebuild timers (switch to
-  `MANUAL`) so collision is not being rebuilt while the save is in progress.
-- Turn off `collision_enabled_in_editor` on shapers where editor-time collision
-  isn't actually needed, keeping it enabled only where you are actively testing
-  physics in the editor.
-- Reduce curve/preset detail or shape count while iterating, and only enable
-  broad editor collision right before you need it.
-
-This is a known cost of owned, saved editor collision, not a sign of corrupted
-data; reducing the amount of simultaneously-owned collision geometry avoids it.
 
 ## One edit changes several shapes
 
@@ -146,30 +148,26 @@ Containers add offsets without modifying those resources.
 
 ## Generated nodes appear late, accumulate, or stay in an old branch
 
-Deferred output-node addition is enabled by default. Allow deferred work to
-finish before inspecting children. Match nodes by `STMesh.shaper` rather than
-assuming the first child mesh belongs to a particular shaper.
+Generated nodes are added immediately during `build()`, so they are available
+as soon as it returns; match nodes by `STMesh.shaper` rather than assuming the
+first child mesh belongs to a particular shaper.
 
 Changing the custom parent is not an automatic move/cleanup operation. Generated
 nodes are cached and reused; recreate/clean up the affected generated nodes
 deliberately if changing destinations. Nodes placed under a separate custom
 parent are not children of the authoring shaper and do not automatically share
 its lifetime. When deleting such a shaper, clean up its external generated mesh
-and timer too.
+too.
 
 ## Large scenes rebuild slowly
 
-Use `MANUAL` during batch editing, then build the container once. Avoid very
-short automatic intervals on many shapers. Reduce curve segments/preset detail
-when the added geometry is not needed. Disable unused surface groups and inward
-faces, and avoid generating editor collision unless useful.
+Batch edits before rebuilding, then build the container once rather than per
+shaper. Reduce curve segments/preset detail when the added geometry is not
+needed. Disable unused surface groups and inward faces, and avoid generating
+editor collision unless useful.
 
 Every build regenerates surfaces and replaces collision; it is not an
-incremental vertex update or a background geometry job. Owned editor collision
-(`build_nodes_in_editor` + `collision_enabled_in_editor` both on) adds scene
-save/serialization cost on top of the rebuild cost, scaling with how many
-shapers have it enabled at once; see "The editor freezes while saving a scene
-with editor collision" above.
+incremental vertex update or a background geometry job.
 
 ## Imports, UIDs, or custom icons are missing
 

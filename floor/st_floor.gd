@@ -2,20 +2,14 @@
 @tool
 class_name STFloor extends Polygon2D
 
+#region Constants
+const NAME: String = "STFloor"
+#endregion
+
 #region Exports
-@export_tool_button("Build", "MeshInstance3D") var tool_call_build: Callable = build
+@export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var data: STFloorData: set = _set_data
 @export var materials: STFloorMaterials: set = _set_materials
-
-@export_group("Build", "build_")
-@export var build_on_ready: ShaperTech.BuildOnReadyType
-@export var build_mode: ShaperTech.BuildMode
-@export_range(0.001, 10.0, 0.001, "or_greater")
-var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVAL
-
-@export_subgroup("Nodes", "build_nodes_")
-@export var build_nodes_in_editor: bool
-@export var build_nodes_deferred: bool = true
 
 @export_group("Parent", "parent_")
 @export var parent_custom_node: Node
@@ -25,19 +19,25 @@ var build_automatic_interval: float = ShaperTech.DEFAULT_BUILD_AUTOMATIC_INTERVA
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
 @export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
-@export_tool_button("Expand", "ZoomMore")
-var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
-@export_tool_button("Shrink", "ZoomLess")
-var tool_offset_shrink: Callable = _execute_tool_offset.bind(false)
+@export_tool_button(
+	"Expand", ShaperTech.ICON_TOOL_OFFSET_EXPAND
+	) var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
+@export_tool_button(
+	"Shrink", ShaperTech.ICON_TOOL_OFFSET_SHRINK
+	) var tool_offset_shrink: Callable = _execute_tool_offset.bind(false)
 
 @export_subgroup("Flip", "tool_flip_")
-@export_tool_button("Horizontally", "MirrorX")
-var tool_flip_h: Callable = _execute_tool_flip.bind(true)
-@export_tool_button("Vertically", "MirrorY")
-var tool_flip_v: Callable = _execute_tool_flip.bind(false)
+@export_tool_button(
+	"Horizontally", ShaperTech.ICON_TOOL_FLIP_HORIZONTAL
+	) var tool_flip_h: Callable = _execute_tool_flip.bind(true)
+@export_tool_button(
+	"Vertically", ShaperTech.ICON_TOOL_FLIP_VERTICAL
+	) var tool_flip_v: Callable = _execute_tool_flip.bind(false)
 
 @export_group("Preset", "preset_")
-@export_tool_button("Apply", "Reload") var preset_tool_call_apply: Callable = _apply_preset
+@export_tool_button(
+	"Apply", ShaperTech.ICON_TOOL_PRESET_APPLY
+	) var preset_tool_call_apply: Callable = _apply_preset
 @export var preset_type: ShaperTech.PresetType
 @export var preset_center_point: Vector2
 
@@ -45,7 +45,9 @@ var tool_flip_v: Callable = _execute_tool_flip.bind(false)
 @export var preset_circle_radius: float
 @export var preset_circle_angle_to: float = TAU
 @export var preset_circle_angle_from: float
-@export_range(3, 128, 1) var preset_circle_detail: int
+@export_range(
+	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
+	) var preset_circle_detail: int
 
 @export_subgroup("Preset/Rectangle Properties", "preset_rectangle_")
 @export var preset_rectangle_size: Vector2
@@ -55,7 +57,9 @@ var tool_flip_v: Callable = _execute_tool_flip.bind(false)
 @export_subgroup("Preset/Torus Properties", "preset_torus_")
 @export var preset_torus_radius: float
 @export var preset_torus_thickness: float
-@export_range(3, 128, 1) var preset_torus_detail: int
+@export_range(
+	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
+	) var preset_torus_detail: int
 #endregion
 
 #region Private Variables
@@ -67,7 +71,6 @@ var _parent_origin: Vector2
 var _mesh: STMesh
 var _array_mesh: ArrayMesh
 var _surface_tool: SurfaceTool
-var _update_timer: STTimer
 
 var _points: PackedVector2Array
 var _indices: PackedInt32Array
@@ -128,13 +131,6 @@ func _notification(what: int) -> void:
 func _ready() -> void:
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
-	
-	if STUtilsHierarchy.has_container_ancestor(self):
-		return
-	
-	match build_on_ready:
-		ShaperTech.BuildOnReadyType.EDITOR_ONLY when _is_editor: build()
-		ShaperTech.BuildOnReadyType.ALWAYS: build()
 
 
 func _update_resources() -> void:
@@ -148,40 +144,22 @@ func _update_resources() -> void:
 func _update_parent() -> void:
 	_parent = self if parent_custom_node == null else parent_custom_node
 	_parent_origin = STUtilsHierarchy.get_parent_origin(
-		self,
-		_parent,
-		parent_sync_position,
-		data.geometry_scale
+		self, _parent, parent_sync_position, data.geometry_scale
 		)
 
 
 func _update_nodes() -> void:
-	_mesh = STUtilsNodes.update_mesh_node(
-		self,
-		_parent,
-		_mesh,
-		build_nodes_in_editor,
-		build_nodes_deferred
-		)
-	_update_timer = STUtilsNodes.update_timer_node(
-		self,
-		_parent,
-		_update_timer,
-		build_mode,
-		build_automatic_interval,
-		build_nodes_in_editor,
-		build_nodes_deferred
-		)
+	_mesh = STUtilsNodes.update_mesh_node(self, _parent, _mesh)
 
 
 func _update_geometry_and_tools() -> void:
 	_points_size = polygon.size()
 	
-	if _points_size < 3:
+	if _points_size < ShaperTech.MIN_POLYGON_POINTS:
 		return
 	
 	if data.geometry_scale <= 0.0:
-		push_error("STFloor geometry_scale must be greater than zero.")
+		push_error(ShaperTech.ERROR_GEOMETRY_SCALE_MUST_BE_POSITIVE % NAME)
 		return
 	
 	_rotation_transform = Transform2D(
@@ -199,7 +177,7 @@ func _update_geometry_and_tools() -> void:
 	
 	_indices = Geometry2D.triangulate_polygon(_points)
 	
-	if _indices.is_empty() or _indices.size() % 3 != 0:
+	if _indices.is_empty() or _indices.size() % ShaperTech.TRIANGLE_INDEX_COUNT != 0:
 		return
 	
 	_array_mesh = ArrayMesh.new()
@@ -244,7 +222,7 @@ func _update_top() -> void:
 	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(top_material, top_modulate))
 	_surface_tool.set_color(top_modulate)
 	
-	for point_idx: int in range(0, _indices.size(), 3):
+	for point_idx: int in range(0, _indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
 		var i0: int = _indices[point_idx]
 		var i1: int = _indices[point_idx + 1]
 		var i2: int = _indices[point_idx + 2]
@@ -281,21 +259,9 @@ func _update_top() -> void:
 		var u1: Vector2 = STUtilsMaterials.rotate_uv(p1, top_rotation)
 		var u2: Vector2 = STUtilsMaterials.rotate_uv(p2, top_rotation)
 		
-		var v0: Vector3 = Vector3(
-			_points[i0].x,
-			0.0,
-			_points[i0].y
-			)
-		var v1: Vector3 = Vector3(
-			_points[i1].x,
-			0.0,
-			_points[i1].y
-			)
-		var v2: Vector3 = Vector3(
-			_points[i2].x,
-			0.0,
-			_points[i2].y
-			)
+		var v0: Vector3 = Vector3(_points[i0].x, 0.0, _points[i0].y)
+		var v1: Vector3 = Vector3(_points[i1].x, 0.0, _points[i1].y)
+		var v2: Vector3 = Vector3(_points[i2].x, 0.0, _points[i2].y)
 		
 		if top_is_reversed:
 			_surface_tool.set_uv(u2); _surface_tool.add_vertex(v2)
@@ -350,7 +316,7 @@ func _update_bottom() -> void:
 		)
 	_surface_tool.set_color(bottom_modulate)
 
-	for point_idx: int in range(0, _indices.size(), 3):
+	for point_idx: int in range(0, _indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
 		var i0: int = _indices[point_idx]
 		var i1: int = _indices[point_idx + 1]
 		var i2: int = _indices[point_idx + 2]
@@ -387,21 +353,9 @@ func _update_bottom() -> void:
 		var u1: Vector2 = STUtilsMaterials.rotate_uv(p1, bottom_rotation)
 		var u2: Vector2 = STUtilsMaterials.rotate_uv(p2, bottom_rotation)
 		
-		var v0: Vector3 = Vector3(
-			_points[i2].x,
-			0.0,
-			_points[i2].y
-			)
-		var v1: Vector3 = Vector3(
-			_points[i1].x,
-			0.0,
-			_points[i1].y
-			)
-		var v2: Vector3 = Vector3(
-			_points[i0].x,
-			0.0,
-			_points[i0].y
-			)
+		var v0: Vector3 = Vector3(_points[i2].x, 0.0, _points[i2].y)
+		var v1: Vector3 = Vector3(_points[i1].x, 0.0, _points[i1].y)
+		var v2: Vector3 = Vector3(_points[i0].x, 0.0, _points[i0].y)
 		
 		if bottom_is_reversed:
 			_surface_tool.set_uv(u2); _surface_tool.add_vertex(v2)
@@ -432,8 +386,6 @@ func _update_collision() -> void:
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,
 		data.collision_mask,
-		build_nodes_in_editor,
-		build_nodes_deferred
 		)
 
 
@@ -474,7 +426,7 @@ func _apply_preset() -> void:
 				preset_torus_detail
 				)
 	
-	if points.size() > 2:
+	if points.size() >= ShaperTech.MIN_POLYGON_POINTS:
 		polygon = points
 
 
@@ -484,4 +436,11 @@ func _set_data(arg: STFloorData) -> void:
 
 func _set_materials(arg: STFloorMaterials) -> void:
 	materials = STFloorMaterials.new() if arg == null else arg
+
+
+func _to_string() -> String:
+	var distance: float = data.geometry_distance if data != null else 0.0
+	var scale: float = data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE
+	
+	return "%s(points: %d, distance: %.2f, scale: %.2f)" % [NAME, _points_size, distance, scale]
 #endregion

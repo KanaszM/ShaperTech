@@ -2,6 +2,10 @@
 @tool
 class_name STSlopeMaterials extends Resource
 
+#region Constants
+const NAME: String = "STSlopeMaterials"
+#endregion
+
 #region Exports / Constants (Slope)
 @export_group("Slope", "slope_")
 @export var slope_top_enabled: bool = true
@@ -216,4 +220,16 @@ func get_bottom_texture_direction() -> Vector2:
 
 func get_bottom_modulate() -> Color:
 	return override_modulate if override_apply_to_bottom else bottom_modulate
+#endregion
+
+#region Private Methods
+func _to_string() -> String:
+	var slope_name: String = ShaperTech.MaterialType.keys()[slope_type]
+	var sides_name: String = ShaperTech.MaterialType.keys()[sides_type]
+	var back_name: String = ShaperTech.MaterialType.keys()[back_type]
+	var bottom_name: String = ShaperTech.MaterialType.keys()[bottom_type]
+	
+	return "%s(slope: %s, sides: %s, back: %s, bottom: %s)" % [
+		NAME, slope_name, sides_name, back_name, bottom_name,
+		]
 #endregion

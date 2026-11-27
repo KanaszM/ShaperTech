@@ -4,10 +4,44 @@
 
 ## [Unreleased]
 
-- Fixed generated collision nodes (`StaticBody3D`/`CollisionShape3D`) not
-  appearing or persisting in the editor: they now receive scene ownership
-  under the same condition as the generated mesh/timer nodes
-  (`build_nodes_in_editor` enabled), instead of always staying unowned.
+- Replaced scattered magic numbers and strings across all four shapers,
+  `STMarker`, `STContainer`, `STAnchor3D`, and their shared `utils/` helpers
+  with named constants on `ShaperTech` (for example `MIN_POLYGON_POINTS`,
+  `MIN_WALL_POINTS`, `SLOPE_POINT_COUNT`, `TRIANGLE_INDEX_COUNT`,
+  `MIN_GEOMETRY_SCALE`/`MAX_GEOMETRY_SCALE`, the `ICON_TOOL_*` tool-button
+  icon names, `ERROR_GEOMETRY_SCALE_MUST_BE_POSITIVE`, and the `STMarker`
+  drawing constants). This is an internal, non-behavioral cleanup; no public
+  API or defaults changed.
+- Added `STAnchor3D`, a `Node3D` class meant to hold manually-authored 3D
+  nodes under an `STContainer`. On `build()` it repositions and re-shows
+  itself to match its nearest `Node2D` ancestor's global position plus the
+  usual ancestor `STContainer` height offset/rotation cascade (and hides
+  itself if that ancestor is not visible in tree), so its children follow
+  along automatically via ordinary `Node3D` parent-child transform
+  inheritance instead of being left behind when the container moves or
+  rebuilds. It joins `STContainer`'s recursive build dispatch and has its own
+  **Build** tool button. Added a new `STUtilsHierarchy.get_node2d_ancestor()`
+  helper to support it. See [Anchors 3D](anchors-3d.md).
+- Added `STMarker`, a `Node2D` class that converts its own position/rotation
+  plus a new `height` export into a `Transform3D` (`get_transform_3d()`,
+  `get_position_3d()`, `get_rotation_3d()`), for positioning external 3D nodes
+  (for example, spawning something) from a 2D-placed marker. It reuses the
+  same parent/origin and container-cascading rules as every shaper, has no
+  `build()` step or caching (getters are always computed live), and draws an
+  editor-only indicator for its rotation and height. See
+  [Markers](markers.md).
+- Removed automated build triggering from all four shapers: `build_on_ready`,
+  `build_mode`, `build_automatic_interval`, `build_nodes_in_editor`, and
+  `build_nodes_deferred` are gone, along with the `STTimer` class they used.
+  Shapers now build only when `build()` is called explicitly, via script or
+  the node's **Build** tool button. `STContainer.build_on_ready` is unchanged
+  and remains the only automatic-build option in the library.
+- Removed editor scene ownership from all generated nodes (mesh, collision
+  body, collision shape): they are always added as plain immediate children
+  and are never saved with the scene, in the editor or at runtime.
+- Removed `call_deferred` usage from node/collision creation; generated nodes
+  are always added to the tree immediately, so callers no longer need to wait
+  a frame (or disable deferral) before reading them back.
 - Added a `_modulate` tint color option to every material group (and the
   Override group) across all four shaper materials resources.
 - Fixed `_modulate` having no visible effect: the builder now automatically

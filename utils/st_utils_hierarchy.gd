@@ -53,11 +53,20 @@ static func get_container_rotation(origin: Node) -> float:
 	return rotation_value
 
 
+static func get_node2d_ancestor(origin: Node) -> Node2D:
+	var ancestor: Node = origin.get_parent()
+	
+	while ancestor != null:
+		if ancestor is Node2D:
+			return ancestor as Node2D
+		
+		ancestor = ancestor.get_parent()
+	
+	return null
+
+
 static func get_parent_origin(
-	origin: Node2D,
-	parent: Node,
-	sync_position: bool,
-	geometry_scale: float,
+	origin: Node2D, parent: Node, sync_position: bool, geometry_scale: float
 	) -> Vector2:
 		if not sync_position:
 			return origin.global_position

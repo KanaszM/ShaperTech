@@ -58,30 +58,23 @@ The same polygon would produce a flat 4-by-2 surface with `STFloor`.
 For ramps, create `STSlope` on a `Line2D` with exactly two points. For walls,
 use `STWall` on a `Line2D` with two or more points.
 
-## Choose when to rebuild
+## Choose when to build
 
-Standalone shapers default to disabled startup building and manual rebuilds.
-Pressing **Build** always runs a build regardless of those settings.
+Shapers never build on their own; call `build()`, or press **Build** in the
+inspector. Pressing **Build** always runs a build immediately.
 
-For editor iteration, choose an automatic build mode and perform one initial
-build to create its timer. Changing geometry, data, or materials does not itself
-call `build()`; rebuild manually or wait for an active timer.
+For predictable runtime generation, use an outer `STContainer` with startup
+building enabled (`build_on_ready = true`, the default), or call `build()`
+yourself from a script after adding the shaper to the tree. See
+[Coordinates and building](coordinates-and-building.md) for details.
 
-For predictable runtime generation, either use an outer `STContainer` with
-startup building enabled, or set a standalone shaper's `build_on_ready` to
-`ALWAYS`. See [Coordinates and building](coordinates-and-building.md) for all modes.
+## Regenerating output
 
-## Save or regenerate output
-
-`build_nodes_in_editor` determines whether generated mesh and timer nodes receive
-scene ownership in the editor. It defaults to `false`: editor output should not
-be assumed to be saved with the scene.
-
-For a regenerate-on-start workflow, save the authoring nodes and resources and
-enable runtime building. To retain generated mesh nodes in an edited scene, set
-`build_nodes_in_editor = true`, build, allow deferred additions to complete, and
-save. Collision children do not receive scene ownership from the current builder;
-rebuild at runtime when you need generated collision.
+Generated mesh and collision nodes are never owned or saved with the scene,
+even when created in the editor: they exist only in the running editor/game
+session. For a regenerate-on-start workflow, save only the authoring nodes and
+resources, and let an `STContainer` (or your own script) rebuild them at
+startup.
 
 ## Next steps
 

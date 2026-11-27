@@ -20,8 +20,8 @@ func _ready() -> void:
 	shapers.build()
 ```
 
-Always add authoring nodes to the scene tree before calling `build()`. Origin,
-ancestor offsets, editor ownership, and startup behavior depend on tree context.
+Always add authoring nodes to the scene tree before calling `build()`. Origin
+and ancestor offsets depend on tree context.
 
 ## Create a platform at runtime
 
@@ -64,8 +64,8 @@ func _ready() -> void:
 ```
 
 The resulting footprint is 4 by 2 units, with a bottom at Y `1` and top at Y `3`.
-The shaper's own startup build is suppressed by the container. Mesh-node addition
-is deferred by default; the actual vertices are calculated during `build()`.
+Mesh-node addition happens immediately inside `build()`; there is no startup
+build or deferred step to account for.
 
 ## Configure a ramp
 
@@ -92,6 +92,45 @@ func add_corner_ramp(authoring_parent: Node, output_parent: Node3D) -> STSlope:
 	return ramp
 ```
 
+## Position a 3D node with a marker
+
+`STMarker` is not a shaper: it has no `build()` step and generates no mesh. Its
+getters are always computed live from the marker's and its ancestors' current
+state, so there is nothing to call before reading them:
+
+```gdscript
+func spawn_at_marker(marker: STMarker, scene: PackedScene, parent_3d: Node3D) -> Node3D:
+	var instance: Node3D = scene.instantiate()
+	parent_3d.add_child(instance)
+	instance.transform = marker.get_transform_3d()
+	return instance
+```
+
+Add the marker to the scene tree before reading its transform; origin and
+ancestor offsets depend on tree context, exactly like the shapers.
+[Markers](markers.md) covers the position/rotation/height formula in full.
+
+## Keep a manually placed 3D node in sync with a container
+
+`STAnchor3D` is not a shaper either: it generates no mesh, and its `build()`
+only moves and shows/hides itself, never its children. Parent your own 3D
+content under it once, then rebuild the anchor (or its ancestor container)
+whenever the container moves:
+
+```gdscript
+func _ready() -> void:
+	var anchor: STAnchor3D = STAnchor3D.new()
+	level_container.add_child(anchor)  # level_container is an STContainer.
+
+	var lamp: MeshInstance3D = preload("res://props/lamp.tscn").instantiate()
+	anchor.add_child(lamp)
+
+	level_container.build()  # Positions anchor; lamp follows as its child.
+```
+
+[Anchors 3D](anchors-3d.md) covers the position/height/rotation formula and the
+visibility-sync rule in full.
+
 ## Change values and rebuild
 
 Data/material resources can be shared between nodes. Mutating a shared resource
@@ -110,26 +149,17 @@ node, assign a new data resource first. Duplicating the outer resource does not
 necessarily duplicate every nested material/texture; choose deep duplication
 deliberately if those must be independent too.
 
-Node-owned Build/Nodes/Parent settings remain independent even when resources
-are shared. To turn on automatic rebuilding, set the mode and build once:
-
-```gdscript
-func enable_editor_updates(platform: STPolygon) -> void:
-	platform.build_mode = ShaperTech.BuildMode.AUTOMATIC_EDITOR_ONLY
-	platform.build_automatic_interval = 0.5
-	platform.build()
-```
-
-The editor-only mode will not keep a timer at runtime.
+Node-owned Parent settings remain independent even when resources are shared.
+There is no automatic rebuilding to configure: call `build()` again whenever
+you want the change reflected.
 
 ## Read generated output
 
-There is no public mesh getter. When necessary, inspect the output parent after
-deferred additions have completed and match the mesh's `shaper` reference:
+There is no public mesh getter. When necessary, inspect the output parent and
+match the mesh's `shaper` reference:
 
 ```gdscript
 func find_platform_mesh(platform: STPolygon) -> STMesh:
-	await get_tree().process_frame
 	var output_parent: Node = platform.parent_custom_node
 
 	if output_parent == null:
@@ -142,10 +172,8 @@ func find_platform_mesh(platform: STPolygon) -> STMesh:
 	return null
 ```
 
-This method belongs on an in-tree `Node` script. Call it with `await`.
-Waiting a frame allows ordinary deferred additions to complete; alternatively
-set `build_nodes_deferred = false` before the initial build when immediate
-tree access is required and safe in your caller's context.
+Generated nodes are added immediately during `build()`, so the mesh is already
+in the tree by the time `build()` returns; no waiting is required.
 
 ## Public shaper API
 
@@ -171,6 +199,21 @@ property.
 Returns `null` before the first build, or whenever `data.collision_enabled`
 (or its in-editor counterpart) was off during the last build.
 
+`STMarker` is not one of the four shapers and has no `build()` step:
+
+| Class | Method | Coordinate/result contract |
+| --- | --- | --- |
+| `STMarker` | `get_transform_3d() -> Transform3D` | Always computed live from current node/ancestor state |
+| `STMarker` | `get_position_3d() -> Vector3` | Horizontal origin divided by `geometry_scale`, plus `height` and ancestor offsets |
+| `STMarker` | `get_rotation_3d() -> float` | Y-axis yaw in radians, negated relative to the raw 2D rotation |
+
+`STAnchor3D` generates no mesh either, and its one method mutates itself
+rather than returning a value:
+
+| Class | Method | Coordinate/result contract |
+| --- | --- | --- |
+| `STAnchor3D` | `build() -> void` | Sets its own `position`/`rotation.y`/`visible` from its nearest `Node2D` ancestor and ancestor `STContainer` offsets; does nothing if there is no `Node2D` ancestor |
+
 The top-position getters exclude container offsets, geometry Y offset, output
 transforms, wall skew, and curve overshoot. They are not world-height queries.
 
@@ -194,12 +237,10 @@ Enums live on `ShaperTech`:
 
 | Enum | Values, in declaration order |
 | --- | --- |
-| `BuildOnReadyType` | `DISABLED`, `EDITOR_ONLY`, `ALWAYS` |
-| `BuildMode` | `MANUAL`, `AUTOMATIC_EDITOR_ONLY`, `AUTOMATIC_ALWAYS` |
 | `PresetType` | `NONE`, `CIRCLE`, `RECTANGLE`, `TORUS` |
 | `MaterialType` | `SOLID`, `TRANSPARENT`, `DISABLED` |
 | `MaterialReverseFacesMode` | `DISABLED`, `ENABLED`, `AUTOMATIC` |
 
-Common constants are `DEFAULT_GEOMETRY_SCALE = 32.0`,
-`DEFAULT_BUILD_AUTOMATIC_INTERVAL = 0.5`, and collision layer/mask defaults of `1`.
-Use enum names rather than saving assumptions about integer positions in scripts.
+Common constants are `DEFAULT_GEOMETRY_SCALE = 32.0` and collision layer/mask
+defaults of `1`. Use enum names rather than saving assumptions about integer
+positions in scripts.

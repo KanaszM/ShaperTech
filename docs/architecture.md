@@ -17,6 +17,8 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STUtilsPolygon` | Implicit `RefCounted` | Static polygon math helpers |
 | `STUtilsPresets` | Implicit `RefCounted` | Static preset shape point generators |
 | `STContainer` | `Node2D` | Recursive build dispatch, startup ownership, and position/modulate cascading |
+| `STMarker` | `Node2D` | Live 2D-to-3D transform conversion for positioning external 3D nodes |
+| `STAnchor3D` | `Node3D` | Syncs its own transform and visibility to its nearest 2D ancestry, so manually-placed 3D children follow along |
 | `STPolygon` | `Polygon2D` | Extruded polygon generation and polygon-editing tools |
 | `STFloor` | `Polygon2D` | Flat polygon generation and polygon-editing tools |
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |
@@ -30,7 +32,6 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
 | `STWallMaterials` | `Resource` | Front, Back settings and override resolution |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
-| `STTimer` | `Timer` | Generated rebuild timer with stored `shaper: Node2D` association |
 
 The shapers are independent concrete classes, not subclasses of a common custom
 shaper base. Shared static logic lives in the `utils/` helper classes (see
@@ -52,7 +53,6 @@ flowchart LR
     F --> G["SurfaceTool triangles, UVs, normals, tangents"]
     G --> H["ArrayMesh on STMesh"]
     H --> I["Optional static trimesh collision"]
-    J["STTimer, if enabled"] --> D
 ```
 
 If a Markdown viewer does not render Mermaid, the pipeline is:
@@ -66,7 +66,7 @@ Each shaper resets its previous calculated arrays and mesh references, then:
 
 1. Initializes missing Data and Materials resources.
 2. Selects the output parent and calculates the horizontal origin.
-3. Creates/reuses its mesh node and updates/removes its automatic timer.
+3. Creates/reuses its mesh node.
 4. Validates input and calculates transformed geometry.
 5. Emits each enabled material group into its own surface work.
 6. Assigns the resulting mesh, vertical placement, and visibility.
@@ -93,20 +93,18 @@ class directly (for example `STUtilsMaterials.get_uv(...)`,
 
 | Class | File | Methods |
 | --- | --- | --- |
-| `STUtilsHierarchy` | `utils/st_utils_hierarchy.gd` | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_container_rotation`, `get_parent_origin` |
-| `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_timer_node`, `update_collision`, `get_collision`, `get_collision_shape` |
+| `STUtilsHierarchy` | `utils/st_utils_hierarchy.gd` | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_container_rotation`, `get_parent_origin`, `get_node2d_ancestor` |
+| `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_collision`, `get_collision`, `get_collision_shape` |
 | `STUtilsMaterials` | `utils/st_utils_materials.gd` | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces`, `get_uv`, `get_rotated_uv`, `rotate_uv` |
 | `STUtilsMesh` | `utils/st_utils_mesh.gd` | `add_triangle`, `add_quad`, `finish_surface` |
 | `STUtilsPolygon` | `utils/st_utils_polygon.gd` | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon` |
 | `STUtilsPresets` | `utils/st_utils_presets.gd` | `get_circle_points`, `get_rectangle_points`, `get_torus_points` |
 
 Generated node helpers look for matching `shaper` references under the selected
-parent when the cached reference is invalid. The timer connects to the build
-method named by `ShaperTech.METHOD_BUILD`. Deferred node insertion and owner
-assignment are scheduled together. Generated collision nodes (`StaticBody3D`
-and `CollisionShape3D`) follow the same ownership rule as the mesh/timer nodes:
-they are only given scene ownership when the shaper's `build_nodes_in_editor`
-is enabled, so they show up and persist alongside the mesh.
+parent when the cached reference is invalid. Generated mesh and collision nodes
+(`StaticBody3D` and `CollisionShape3D`) are added as immediate children and are
+never given scene ownership, so they never appear in the editor's Scene tree
+and are never saved with the scene.
 
 These helpers are not a scene-wide registry. They do not migrate output when
 a custom parent changes or remove external output when its authoring node is
@@ -114,12 +112,13 @@ deleted.
 
 ## Resource and lifecycle boundaries
 
-Build/Nodes/Parent configuration lives on nodes; geometry and collision live on
+Parent configuration lives on nodes; geometry and collision live on
 Data resources; surface selection and UVs live on Materials resources.
 Shared resources are not mutated by container offsets.
 
 Property changes are not wired to resource `changed` signals for rebuilding.
-Explicit builds and active timer callbacks are the update mechanism.
+Calling `build()` explicitly (directly, via the tool button, or through an
+`STContainer`) is the only update mechanism.
 Editor visibility notifications synchronize mesh visibility when enabled;
 runtime visibility is copied during builds, not continuously guaranteed by
 these notification handlers.

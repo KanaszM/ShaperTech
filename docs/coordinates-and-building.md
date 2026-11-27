@@ -84,53 +84,26 @@ parents after generated nodes already exist is not a relocation workflow:
 recreate/clean up the generated nodes deliberately rather than expecting a build
 to reparent them automatically.
 
-## Build controls
+## Building
 
-All four shaper nodes have these properties:
+All four shaper nodes build only on demand: call `build()` directly, press the
+node's **Build** tool button in the inspector, or let an ancestor
+`STContainer.build()` call it for you. Nothing builds automatically on
+`_ready()`, on a timer, or in response to a property change.
+[Containers](containers.md) covers `STContainer.build_on_ready`, the only
+automatic-build option in the library.
 
-| Property | Default | Purpose |
-| --- | --- | --- |
-| `build_on_ready` | `DISABLED` | Startup policy for a standalone shaper |
-| `build_mode` | `MANUAL` | Whether builds maintain a repeating timer |
-| `build_automatic_interval` | `0.5` seconds | Timer period; minimum enforced interval is `0.001` |
-| `build_nodes_in_editor` | `false` | Gives generated mesh/timer/collision nodes edited-scene ownership |
-| `build_nodes_deferred` | `true` | Defers output-node addition and owner assignment |
+## Generated output
 
-`ShaperTech.BuildOnReadyType`:
-
-| Value | Behavior without a container ancestor |
-| --- | --- |
-| `DISABLED` | Does not build in `_ready()` |
-| `EDITOR_ONLY` | Builds in `_ready()` only in the editor |
-| `ALWAYS` | Builds in `_ready()` in both editor and runtime |
-
-`ShaperTech.BuildMode`:
-
-| Value | Behavior when `build()` updates the timer |
-| --- | --- |
-| `MANUAL` | Removes the shaper's rebuild timer |
-| `AUTOMATIC_EDITOR_ONLY` | Maintains a timer only in the editor |
-| `AUTOMATIC_ALWAYS` | Maintains a timer in editor and runtime |
-
-Startup and periodic building are independent. Choosing an automatic mode does
-not start anything until a build runs. A mode change is applied on the next build;
-it is not a property-change listener.
-
-Any container ancestor suppresses the shaper's own startup policy. The outer
-container decides whether its subtree builds at startup.
-[Containers](containers.md) explains the precedence and remaining timer behavior.
-
-## Generated output and deferred work
-
-Each shaper manages an `STMesh` (`MeshInstance3D`) and, in automatic modes, an
-`STTimer` (`Timer`). Their stored `shaper` references associate them with the
-authoring node, allowing several shapers to use one output parent.
+Each shaper manages an `STMesh` (`MeshInstance3D`). Its stored `shaper`
+reference associates it with the authoring node, allowing several shapers to
+use one output parent.
 
 On each build, mesh surfaces are reconstructed from the current inputs. Treat
-these nodes as generated output, not as the place to make permanent manual edits.
-With deferred nodes enabled, mesh data may be assigned before the mesh node
-actually enters the tree. Do not query tree children immediately and assume the
-deferred additions have completed. See [Scripting](scripting.md) for an example.
+this node as generated output, not as the place to make permanent manual edits.
+Generated nodes are added immediately (never deferred) and are never given
+scene ownership, so they never appear in the editor's Scene tree or get saved
+with the scene; a build always starts from scratch on the next run.
 
 ## Collision
 

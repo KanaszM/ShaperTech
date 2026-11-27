@@ -42,9 +42,9 @@ Apply tools as STPolygon. Refer to the
 [polygon tools and presets](polygon.md#polygon-tools) for their parameters,
 units, requirements, and limitations.
 
-Node-owned Build/Nodes/Parent controls and container participation are identical
-to the other shapers. Geometry/property edits need a manual build or an active
-automatic timer.
+Node-owned Parent controls and container participation are identical to the
+other shapers. Geometry/property edits need a manual build; nothing rebuilds
+automatically.
 
 ## Collision and overlap
 

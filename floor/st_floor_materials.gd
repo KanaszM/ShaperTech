@@ -2,6 +2,10 @@
 @tool
 class_name STFloorMaterials extends Resource
 
+#region Constants
+const NAME: String = "STFloorMaterials"
+#endregion
+
 #region Exports / Constants (Top)
 @export_group("Top", "top_")
 @export var top_type: ShaperTech.MaterialType
@@ -104,4 +108,12 @@ func get_bottom_texture_direction() -> Vector2:
 
 func get_bottom_modulate() -> Color:
 	return override_modulate if override_apply_to_bottom else bottom_modulate
+#endregion
+
+#region Private Methods
+func _to_string() -> String:
+	var top_name: String = ShaperTech.MaterialType.keys()[top_type]
+	var bottom_name: String = ShaperTech.MaterialType.keys()[bottom_type]
+	
+	return "%s(top: %s, bottom: %s)" % [NAME, top_name, bottom_name]
 #endregion
