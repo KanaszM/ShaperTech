@@ -224,12 +224,11 @@ func get_bottom_modulate() -> Color:
 
 #region Private Methods
 func _to_string() -> String:
-	var slope_name: String = ShaperTech.MaterialType.keys()[slope_type]
-	var sides_name: String = ShaperTech.MaterialType.keys()[sides_type]
-	var back_name: String = ShaperTech.MaterialType.keys()[back_type]
-	var bottom_name: String = ShaperTech.MaterialType.keys()[bottom_type]
-	
 	return "%s(slope: %s, sides: %s, back: %s, bottom: %s)" % [
-		NAME, slope_name, sides_name, back_name, bottom_name,
+		NAME,
+		ShaperTech.MaterialType.keys()[slope_type],
+		ShaperTech.MaterialType.keys()[sides_type],
+		ShaperTech.MaterialType.keys()[back_type],
+		ShaperTech.MaterialType.keys()[bottom_type],
 		]
 #endregion

@@ -158,9 +158,10 @@ func get_sides_modulate() -> Color:
 
 #region Private Methods
 func _to_string() -> String:
-	var top_name: String = ShaperTech.MaterialType.keys()[top_type]
-	var bottom_name: String = ShaperTech.MaterialType.keys()[bottom_type]
-	var sides_name: String = ShaperTech.MaterialType.keys()[sides_type]
-	
-	return "%s(top: %s, bottom: %s, sides: %s)" % [NAME, top_name, bottom_name, sides_name]
+	return "%s(top: %s, bottom: %s, sides: %s)" % [
+		NAME,
+		ShaperTech.MaterialType.keys()[top_type],
+		ShaperTech.MaterialType.keys()[bottom_type],
+		ShaperTech.MaterialType.keys()[sides_type],
+		]
 #endregion

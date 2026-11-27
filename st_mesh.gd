@@ -12,7 +12,5 @@ const NAME: String = "STMesh"
 
 #region Private Methods
 func _to_string() -> String:
-	var shaper_name: String = shaper.name if shaper != null else "<none>"
-	
-	return "%s(shaper: %s)" % [NAME, shaper_name]
+	return "%s(shaper: %s)" % [NAME, str(shaper.name) if shaper != null else "<none>"]
 #endregion

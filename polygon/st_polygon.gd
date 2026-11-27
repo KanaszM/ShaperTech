@@ -606,8 +606,10 @@ func _set_materials(arg: STPolygonMaterials) -> void:
 
 
 func _to_string() -> String:
-	var height: float = data.geometry_height if data != null else 0.0
-	var scale: float = data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE
-	
-	return "%s(points: %d, height: %.2f, scale: %.2f)" % [NAME, _points_size, height, scale]
+	return "%s(points: %d, height: %.2f, scale: %.2f)" % [
+		NAME,
+		_points_size,
+		data.geometry_height if data != null else 0.0,
+		data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE,
+		]
 #endregion

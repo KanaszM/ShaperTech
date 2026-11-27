@@ -810,8 +810,10 @@ func _set_materials(arg: STSlopeMaterials) -> void:
 
 
 func _to_string() -> String:
-	var height: float = data.geometry_height if data != null else 0.0
-	var width: float = data.geometry_width if data != null else 0.0
-	
-	return "%s(height: %.2f, width: %.2f, curve_segments: %d)" % [NAME, height, width, _curve_segments]
+	return "%s(height: %.2f, width: %.2f, curve_segments: %d)" % [
+		NAME,
+		data.geometry_height if data != null else 0.0,
+		data.geometry_width if data != null else 0.0,
+		_curve_segments,
+		]
 #endregion

@@ -112,8 +112,9 @@ func get_back_modulate() -> Color:
 
 #region Private Methods
 func _to_string() -> String:
-	var front_name: String = ShaperTech.MaterialType.keys()[front_type]
-	var back_name: String = ShaperTech.MaterialType.keys()[back_type]
-	
-	return "%s(front: %s, back: %s)" % [NAME, front_name, back_name]
+	return "%s(front: %s, back: %s)" % [
+		NAME,
+		ShaperTech.MaterialType.keys()[front_type],
+		ShaperTech.MaterialType.keys()[back_type],
+		]
 #endregion

@@ -439,8 +439,10 @@ func _set_materials(arg: STFloorMaterials) -> void:
 
 
 func _to_string() -> String:
-	var distance: float = data.geometry_distance if data != null else 0.0
-	var scale: float = data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE
-	
-	return "%s(points: %d, distance: %.2f, scale: %.2f)" % [NAME, _points_size, distance, scale]
+	return "%s(points: %d, distance: %.2f, scale: %.2f)" % [
+		NAME,
+		_points_size,
+		data.geometry_distance if data != null else 0.0,
+		data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE,
+		]
 #endregion
