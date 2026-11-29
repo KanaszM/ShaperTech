@@ -19,6 +19,10 @@ const NAME: String = "STPolygon"
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
 @export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
+@export var tool_offset_target_top: bool
+@export var tool_offset_target_bottom: bool
+@export var tool_offset_ring_points_top: PackedVector2Array
+@export var tool_offset_ring_points_bottom: PackedVector2Array
 @export_tool_button(
 	"Expand", ShaperTech.ICON_TOOL_OFFSET_EXPAND
 	) var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
@@ -33,6 +37,21 @@ const NAME: String = "STPolygon"
 @export_tool_button(
 	"Vertically", ShaperTech.ICON_TOOL_FLIP_VERTICAL
 	) var tool_flip_v: Callable = _execute_tool_flip.bind(false)
+
+@export_subgroup("Jitter", "tool_jitter_")
+@export var tool_jitter_min: float
+@export var tool_jitter_max: float
+@export var tool_jitter_seed: int
+@export var tool_jitter_target_top: bool
+@export var tool_jitter_target_bottom: bool
+@export_tool_button(
+	"Apply", ShaperTech.ICON_TOOL_JITTER
+	) var tool_jitter_apply: Callable = _execute_tool_jitter
+
+@export_subgroup("Subdivide", "tool_subdivide_")
+@export_tool_button(
+	"Apply", ShaperTech.ICON_TOOL_SUBDIVIDE
+	) var tool_subdivide_apply: Callable = _execute_tool_subdivide
 
 @export_group("Preset", "preset_")
 @export_tool_button(
@@ -60,6 +79,15 @@ const NAME: String = "STPolygon"
 @export_range(
 	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
 	) var preset_torus_detail: int
+
+@export_subgroup("Preset/Blob Properties", "preset_blob_")
+@export var preset_blob_radius: float
+@export var preset_blob_radius_variance: float
+@export_range(
+	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
+	) var preset_blob_detail: int
+@export var preset_blob_noise_frequency: float = 1.0
+@export var preset_blob_seed: int
 #endregion
 
 #region Private Variables
@@ -74,6 +102,8 @@ var _surface_tool: SurfaceTool
 
 var _points: PackedVector2Array
 var _indices: PackedInt32Array
+var _points_top: PackedVector2Array
+var _points_bottom: PackedVector2Array
 
 var _points_size: int
 var _rotation_offset: float
@@ -88,6 +118,8 @@ func build() -> void:
 	
 	_points.clear()
 	_indices.clear()
+	_points_top.clear()
+	_points_bottom.clear()
 	
 	_points_size = 0
 	_rotation_offset = 0.0
@@ -172,9 +204,25 @@ func _update_geometry_and_tools() -> void:
 	var origin: Vector2 = _parent_origin + Vector2(
 		data.geometry_position_offset.x, data.geometry_position_offset.z
 		)
+	var ring_points_top: PackedVector2Array = (
+		tool_offset_ring_points_top
+		if tool_offset_ring_points_top.size() == _points_size
+		else polygon
+		)
+	var ring_points_bottom: PackedVector2Array = (
+		tool_offset_ring_points_bottom
+		if tool_offset_ring_points_bottom.size() == _points_size
+		else polygon
+		)
 	
 	for point: Vector2 in polygon:
 		_points.append((origin + _rotation_transform * point) / data.geometry_scale)
+	
+	for point: Vector2 in ring_points_top:
+		_points_top.append((origin + _rotation_transform * point) / data.geometry_scale)
+	
+	for point: Vector2 in ring_points_bottom:
+		_points_bottom.append((origin + _rotation_transform * point) / data.geometry_scale)
 	
 	_indices = Geometry2D.triangulate_polygon(_points)
 	
@@ -261,19 +309,19 @@ func _update_top() -> void:
 		var u2: Vector2 = STUtilsMaterials.rotate_uv(p2, top_rotation)
 		
 		var v0: Vector3 = Vector3(
-			_points[i0].x + data.geometry_skew_top_x,
+			_points_top[i0].x + data.geometry_skew_top_x,
 			data.geometry_height,
-			_points[i0].y + data.geometry_skew_top_y
+			_points_top[i0].y + data.geometry_skew_top_y
 			)
 		var v1: Vector3 = Vector3(
-			_points[i1].x + data.geometry_skew_top_x,
+			_points_top[i1].x + data.geometry_skew_top_x,
 			data.geometry_height,
-			_points[i1].y + data.geometry_skew_top_y
+			_points_top[i1].y + data.geometry_skew_top_y
 			)
 		var v2: Vector3 = Vector3(
-			_points[i2].x + data.geometry_skew_top_x,
+			_points_top[i2].x + data.geometry_skew_top_x,
 			data.geometry_height,
-			_points[i2].y + data.geometry_skew_top_y
+			_points_top[i2].y + data.geometry_skew_top_y
 			)
 		
 		if top_is_reversed:
@@ -367,19 +415,19 @@ func _update_bottom() -> void:
 		var u2: Vector2 = STUtilsMaterials.rotate_uv(p2, bottom_rotation)
 		
 		var v0: Vector3 = Vector3(
-			_points[i2].x + data.geometry_skew_bottom_x,
+			_points_bottom[i2].x + data.geometry_skew_bottom_x,
 			0.0,
-			_points[i2].y + data.geometry_skew_bottom_y
+			_points_bottom[i2].y + data.geometry_skew_bottom_y
 			)
 		var v1: Vector3 = Vector3(
-			_points[i1].x + data.geometry_skew_bottom_x,
+			_points_bottom[i1].x + data.geometry_skew_bottom_x,
 			0.0,
-			_points[i1].y + data.geometry_skew_bottom_y
+			_points_bottom[i1].y + data.geometry_skew_bottom_y
 			)
 		var v2: Vector3 = Vector3(
-			_points[i0].x + data.geometry_skew_bottom_x,
+			_points_bottom[i0].x + data.geometry_skew_bottom_x,
 			0.0,
-			_points[i0].y + data.geometry_skew_bottom_y
+			_points_bottom[i0].y + data.geometry_skew_bottom_y
 			)
 		
 		if bottom_is_reversed:
@@ -452,24 +500,24 @@ func _update_sides() -> void:
 		var v1: float = data.geometry_height
 		
 		var v_top1: Vector3 = Vector3(
-			p0.x + data.geometry_skew_top_x,
+			_points_top[point_idx].x + data.geometry_skew_top_x,
 			data.geometry_height,
-			p0.y + data.geometry_skew_top_y
+			_points_top[point_idx].y + data.geometry_skew_top_y
 			)
 		var v_top2: Vector3 = Vector3(
-			p1.x + data.geometry_skew_top_x,
+			_points_top[next_point_idx].x + data.geometry_skew_top_x,
 			data.geometry_height,
-			p1.y + data.geometry_skew_top_y
+			_points_top[next_point_idx].y + data.geometry_skew_top_y
 			)
 		var v_bot1: Vector3 = Vector3(
-			p0.x + data.geometry_skew_bottom_x,
+			_points_bottom[point_idx].x + data.geometry_skew_bottom_x,
 			0.0,
-			p0.y + data.geometry_skew_bottom_y
+			_points_bottom[point_idx].y + data.geometry_skew_bottom_y
 			)
 		var v_bot2: Vector3 = Vector3(
-			p1.x + data.geometry_skew_bottom_x,
+			_points_bottom[next_point_idx].x + data.geometry_skew_bottom_x,
 			0.0,
-			p1.y + data.geometry_skew_bottom_y
+			_points_bottom[next_point_idx].y + data.geometry_skew_bottom_y
 			)
 		
 		var uv1: Vector2 = STUtilsMaterials.get_uv(
@@ -557,13 +605,86 @@ func _update_collision() -> void:
 
 
 func _execute_tool_offset(mode: bool) -> void:
-	polygon = STUtilsPolygon.get_offsetted_polygon(
-		polygon, mode, tool_offset_delta, tool_offset_join_type
-		)
+	if tool_offset_target_top != tool_offset_target_bottom:
+		var use_top: bool = tool_offset_target_top
+		var offsetted: PackedVector2Array = STUtilsPolygon.get_offsetted_polygon(
+			_get_ring_target_points(use_top), mode, tool_offset_delta, tool_offset_join_type
+			)
+		
+		if offsetted.size() == polygon.size():
+			_set_ring_target_points(use_top, offsetted)
+	
+	else:
+		polygon = STUtilsPolygon.get_offsetted_polygon(
+			polygon, mode, tool_offset_delta, tool_offset_join_type
+			)
+		tool_offset_ring_points_top = PackedVector2Array()
+		tool_offset_ring_points_bottom = PackedVector2Array()
+	
+	build()
 
 
 func _execute_tool_flip(mode: bool) -> void:
 	polygon = STUtilsPolygon.get_flipped_polygon(polygon, mode)
+	
+	if not tool_offset_ring_points_top.is_empty():
+		tool_offset_ring_points_top = STUtilsPolygon.get_flipped_polygon(
+			tool_offset_ring_points_top, mode
+			)
+	
+	if not tool_offset_ring_points_bottom.is_empty():
+		tool_offset_ring_points_bottom = STUtilsPolygon.get_flipped_polygon(
+			tool_offset_ring_points_bottom, mode
+			)
+	
+	build()
+
+
+func _execute_tool_jitter() -> void:
+	if tool_jitter_target_top != tool_jitter_target_bottom:
+		var use_top: bool = tool_jitter_target_top
+		var jittered: PackedVector2Array = STUtilsPolygon.get_jittered_polygon(
+			_get_ring_target_points(use_top), tool_jitter_min, tool_jitter_max, tool_jitter_seed
+			)
+		
+		if jittered.size() == polygon.size():
+			_set_ring_target_points(use_top, jittered)
+	
+	else:
+		polygon = STUtilsPolygon.get_jittered_polygon(
+			polygon, tool_jitter_min, tool_jitter_max, tool_jitter_seed
+			)
+		tool_offset_ring_points_top = PackedVector2Array()
+		tool_offset_ring_points_bottom = PackedVector2Array()
+	
+	build()
+
+
+func _execute_tool_subdivide() -> void:
+	var subdivided: PackedVector2Array = STUtilsPolygon.get_subdivided_polygon(polygon)
+	
+	if subdivided.size() >= ShaperTech.MIN_POLYGON_POINTS:
+		polygon = subdivided
+		tool_offset_ring_points_top = PackedVector2Array()
+		tool_offset_ring_points_bottom = PackedVector2Array()
+	
+	build()
+
+
+func _get_ring_target_points(use_top: bool) -> PackedVector2Array:
+	var ring_points: PackedVector2Array = (
+		tool_offset_ring_points_top if use_top else tool_offset_ring_points_bottom
+		)
+	
+	return polygon if ring_points.is_empty() else ring_points
+
+
+func _set_ring_target_points(use_top: bool, points: PackedVector2Array) -> void:
+	if use_top:
+		tool_offset_ring_points_top = points
+	
+	else:
+		tool_offset_ring_points_bottom = points
 
 
 func _apply_preset() -> void:
@@ -592,9 +713,22 @@ func _apply_preset() -> void:
 				preset_torus_thickness,
 				preset_torus_detail
 				)
+		ShaperTech.PresetType.BLOB:
+			points = STUtilsPresets.get_blob_points(
+				preset_center_point,
+				preset_blob_radius,
+				preset_blob_radius_variance,
+				preset_blob_detail,
+				preset_blob_noise_frequency,
+				preset_blob_seed
+				)
 	
 	if points.size() >= ShaperTech.MIN_POLYGON_POINTS:
 		polygon = points
+		tool_offset_ring_points_top = PackedVector2Array()
+		tool_offset_ring_points_bottom = PackedVector2Array()
+	
+	build()
 
 
 func _set_data(arg: STPolygonData) -> void:

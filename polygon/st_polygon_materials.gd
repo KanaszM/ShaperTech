@@ -34,7 +34,9 @@ const NAME: String = "STPolygonMaterials"
 @export_group("Sides", "sides_")
 @export var sides_type: ShaperTech.MaterialType
 @export var sides_material: Material
-@export var sides_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode
+@export var sides_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
+	ShaperTech.MaterialReverseFacesMode.AUTOMATIC
+	)
 @export var sides_tile_horizontal: bool = true
 @export var sides_tile_vertical: bool = true
 @export var sides_texture_direction: Vector2 = Vector2.RIGHT
@@ -49,7 +51,9 @@ const NAME: String = "STPolygonMaterials"
 @export var override_apply_to_bottom: bool
 @export var override_apply_to_sides: bool
 @export var override_material: Material
-@export var override_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode
+@export var override_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
+	ShaperTech.MaterialReverseFacesMode.AUTOMATIC
+	)
 @export var override_tile_horizontal: bool = true
 @export var override_tile_vertical: bool = true
 @export var override_texture_direction: Vector2 = Vector2.RIGHT

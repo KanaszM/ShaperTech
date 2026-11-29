@@ -2,7 +2,7 @@
 class_name ShaperTech
 
 #region Enums
-enum PresetType {NONE, CIRCLE, RECTANGLE, TORUS}
+enum PresetType {NONE, CIRCLE, RECTANGLE, TORUS, BLOB}
 enum MaterialType {SOLID, TRANSPARENT, DISABLED}
 enum MaterialReverseFacesMode {DISABLED, ENABLED, AUTOMATIC}
 #endregion
@@ -38,6 +38,8 @@ const ICON_TOOL_OFFSET_SHRINK: String = "ZoomLess"
 const ICON_TOOL_FLIP_HORIZONTAL: String = "MirrorX"
 const ICON_TOOL_FLIP_VERTICAL: String = "MirrorY"
 const ICON_TOOL_PRESET_APPLY: String = "Reload"
+const ICON_TOOL_JITTER: String = "RandomNumberGenerator"
+const ICON_TOOL_SUBDIVIDE: String = "Curve2D"
 
 const DEFAULT_MARKER_ARROW_LENGTH: float = 24.0
 const DEFAULT_MARKER_HEIGHT_SCALE: float = 16.0

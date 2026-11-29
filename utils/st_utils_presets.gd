@@ -105,4 +105,32 @@ static func get_torus_points(
 			points.append(center + Vector2(cos(angle), sin(angle)) * inner_radius)
 		
 		return points
+
+
+static func get_blob_points(
+	center: Vector2,
+	radius: float,
+	radius_variance: float,
+	detail: int,
+	noise_frequency: float,
+	noise_seed: int
+	) -> PackedVector2Array:
+		var points: PackedVector2Array
+		
+		if radius <= 0.0 or detail < ShaperTech.MIN_POLYGON_POINTS:
+			return points
+		
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		
+		noise.seed = noise_seed
+		noise.frequency = noise_frequency
+		
+		for detail_idx: int in detail:
+			var angle: float = TAU * float(detail_idx) / float(detail)
+			var sample: float = noise.get_noise_2d(cos(angle) * radius, sin(angle) * radius)
+			var point_radius: float = maxf(0.0, radius + sample * radius_variance)
+			
+			points.append(center + Vector2(cos(angle), sin(angle)) * point_radius)
+		
+		return points
 #endregion

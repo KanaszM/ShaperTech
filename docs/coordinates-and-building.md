@@ -93,6 +93,11 @@ node's **Build** tool button in the inspector, or let an ancestor
 [Containers](containers.md) covers `STContainer.build_on_ready`, the only
 automatic-build option in the library.
 
+On `STPolygon` and `STFloor`, the Expand/Shrink, Flip, Jitter, Subdivide
+(STPolygon only), and preset **Apply** tool buttons also call `build()`
+themselves right after running, so their effect is visible immediately. This
+is still a direct result of pressing a button, not an automatic rebuild.
+
 ## Generated output
 
 Each shaper manages an `STMesh` (`MeshInstance3D`). Its stored `shaper`

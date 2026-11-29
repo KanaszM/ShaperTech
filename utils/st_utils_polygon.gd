@@ -72,4 +72,77 @@ static func get_flipped_polygon(
 				result[point_idx].y = min_vertex + max_vertex - result[point_idx].y
 		
 		return result
+
+
+static func get_polygon_centroid(points: PackedVector2Array) -> Vector2:
+	var centroid: Vector2 = Vector2.ZERO
+	
+	if points.is_empty():
+		return centroid
+	
+	for point: Vector2 in points:
+		centroid += point
+	
+	return centroid / points.size()
+
+
+static func get_vertex_normal(points: PackedVector2Array, index: int) -> Vector2:
+	var size: int = points.size()
+	
+	if size < ShaperTech.MIN_POLYGON_POINTS:
+		return Vector2.ZERO
+	
+	var previous_point: Vector2 = points[(index - 1 + size) % size]
+	var next_point: Vector2 = points[(index + 1) % size]
+	var edge_in: Vector2 = (points[index] - previous_point).normalized()
+	var edge_out: Vector2 = (next_point - points[index]).normalized()
+	var normal: Vector2 = Vector2(edge_in.y, -edge_in.x) + Vector2(edge_out.y, -edge_out.x)
+	
+	if normal.is_zero_approx():
+		return Vector2.ZERO
+	
+	normal = normal.normalized()
+	
+	if normal.dot(points[index] - get_polygon_centroid(points)) < 0.0:
+		normal = -normal
+	
+	return normal
+
+
+static func get_jittered_polygon(
+	points: PackedVector2Array, min_delta: float, max_delta: float, noise_seed: int
+	) -> PackedVector2Array:
+		var size: int = points.size()
+		
+		if size < ShaperTech.MIN_POLYGON_POINTS:
+			return PackedVector2Array()
+		
+		var result: PackedVector2Array = points.duplicate()
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		
+		rng.seed = noise_seed
+		
+		for index: int in size:
+			var delta: float = rng.randf_range(min_delta, max_delta)
+			
+			result[index] += get_vertex_normal(points, index) * delta
+		
+		return result
+
+
+static func get_subdivided_polygon(points: PackedVector2Array) -> PackedVector2Array:
+	var size: int = points.size()
+	
+	if size < ShaperTech.MIN_POLYGON_POINTS:
+		return PackedVector2Array()
+	
+	var result: PackedVector2Array
+	
+	for index: int in size:
+		var next_point: Vector2 = points[(index + 1) % size]
+		
+		result.append(points[index])
+		result.append(points[index].lerp(next_point, 0.5))
+	
+	return result
 #endregion

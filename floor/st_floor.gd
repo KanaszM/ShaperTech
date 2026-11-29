@@ -60,6 +60,15 @@ const NAME: String = "STFloor"
 @export_range(
 	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
 	) var preset_torus_detail: int
+
+@export_subgroup("Preset/Blob Properties", "preset_blob_")
+@export var preset_blob_radius: float
+@export var preset_blob_radius_variance: float
+@export_range(
+	ShaperTech.MIN_POLYGON_POINTS, ShaperTech.MAX_PRESET_DETAIL, 1
+	) var preset_blob_detail: int
+@export var preset_blob_noise_frequency: float = 1.0
+@export var preset_blob_seed: int
 #endregion
 
 #region Private Variables
@@ -393,10 +402,12 @@ func _execute_tool_offset(mode: bool) -> void:
 	polygon = STUtilsPolygon.get_offsetted_polygon(
 		polygon, mode, tool_offset_delta, tool_offset_join_type
 		)
+	build()
 
 
 func _execute_tool_flip(mode: bool) -> void:
 	polygon = STUtilsPolygon.get_flipped_polygon(polygon, mode)
+	build()
 
 
 func _apply_preset() -> void:
@@ -425,9 +436,20 @@ func _apply_preset() -> void:
 				preset_torus_thickness, 
 				preset_torus_detail
 				)
+		ShaperTech.PresetType.BLOB:
+			points = STUtilsPresets.get_blob_points(
+				preset_center_point,
+				preset_blob_radius,
+				preset_blob_radius_variance,
+				preset_blob_detail,
+				preset_blob_noise_frequency,
+				preset_blob_seed
+				)
 	
 	if points.size() >= ShaperTech.MIN_POLYGON_POINTS:
 		polygon = points
+	
+	build()
 
 
 func _set_data(arg: STFloorData) -> void:

@@ -76,3 +76,33 @@
   orientation did not. `STContainer.rotation` is now added to
   `geometry_rotation` for every descendant shaper via a new
   `STUtilsHierarchy.get_container_rotation()` helper.
+- Added top/bottom ring targeting to `STPolygon`'s Expand/Shrink tool: new
+  `tool_offset_target_top`/`_bottom` bools restrict offsetting to one ring's
+  outline instead of the whole polygon; checking both (or neither) falls back
+  to the original whole-outline `Geometry2D.offset_polygon` behavior. A
+  targeted ring's offset outline is stored in new `tool_offset_ring_points_top`/
+  `tool_offset_ring_points_bottom` exports (index-aligned alternates to
+  `polygon`, used only by that ring); a single-ring offset is skipped if its
+  point count would no longer match `polygon.size()`. Added
+  `STUtilsPolygon.get_polygon_centroid()` and `get_vertex_normal()` helpers.
+- Added a Jitter tool to `STPolygon` (`tool_jitter_min`/`_max`/`_seed`,
+  `tool_jitter_target_top`/`_bottom`, **Apply** button): nudges every vertex
+  of the targeted outline along its own normal by a random amount, for
+  irregular/organic shapes. Reuses the same ring-targeting rules and storage
+  as Expand/Shrink. Added `STUtilsPolygon.get_jittered_polygon()`.
+- Added a Subdivide tool to `STPolygon` (**Apply** button): inserts one
+  midpoint vertex into every edge of `polygon` per click, doubling its point
+  count and clearing both ring overrides. Added
+  `STUtilsPolygon.get_subdivided_polygon()`.
+- Added a `BLOB` preset type (`ShaperTech.PresetType`) to both `STPolygon` and
+  `STFloor`: a noise-perturbed circular outline using new `preset_blob_radius`,
+  `preset_blob_radius_variance`, `preset_blob_detail`,
+  `preset_blob_noise_frequency`, and `preset_blob_seed` exports. Added
+  `STUtilsPresets.get_blob_points()`, sampling a `FastNoiseLite` around a unit
+  circle for a seamless, organic rock/blob shape.
+- `STPolygon`'s and `STFloor`'s Expand/Shrink, Flip, Jitter (STPolygon only),
+  and preset **Apply** tool buttons now call `build()` themselves right after
+  running, so the effect is visible immediately instead of requiring a
+  separate manual **Build** press. See
+  [Coordinates and building](coordinates-and-building.md) and
+  [STPolygon](polygon.md#polygon-tools).

@@ -38,13 +38,17 @@ See [Materials and UVs](materials-and-uvs.md) for winding and texture controls.
 ## Tools and building
 
 STFloor exposes the same Expand, Shrink, horizontal/vertical Flip, and preset
-Apply tools as STPolygon. Refer to the
+Apply tools as STPolygon, including the `BLOB` preset; it has no top/bottom
+ring targeting, Jitter, or Subdivide (STFloor has no top/bottom ring
+distinction to target). Refer to the
 [polygon tools and presets](polygon.md#polygon-tools) for their parameters,
 units, requirements, and limitations.
 
-Node-owned Parent controls and container participation are identical to the
-other shapers. Geometry/property edits need a manual build; nothing rebuilds
-automatically.
+Expand, Shrink, Flip, and preset Apply all call `build()` themselves right
+after running, so their effect is visible immediately. Node-owned Parent
+controls and container participation are identical to the other shapers.
+Other geometry/property edits still need a manual build; nothing rebuilds
+automatically outside of pressing a tool button.
 
 ## Collision and overlap
 
