@@ -52,4 +52,6 @@ const MARKER_HEIGHT_LABEL_FORMAT: String = "%.2f"
 const MARKER_COLOR_ORIGIN: Color = Color("8eefda")
 const MARKER_COLOR_DIRECTION: Color = Color("8da5f3")
 const MARKER_COLOR_HEIGHT: Color = Color("d4dcfc")
+
+const TRIGGER_INDICATOR_COLOR: Color = Color("8eefda", 0.25)
 #endregion

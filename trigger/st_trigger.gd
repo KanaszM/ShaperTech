@@ -77,6 +77,7 @@ var _parent: Node
 var _parent_origin: Vector2
 
 var _area: STArea
+var _indicator: MeshInstance3D
 var _hull_points: PackedVector3Array
 
 var _points_size: int
@@ -99,6 +100,7 @@ func build() -> void:
 	_update_parent()
 	_update_nodes()
 	_update_geometry_and_tools()
+	_update_indicator()
 	_update_area()
 	_update_collision()
 	#endregion
@@ -159,6 +161,69 @@ func _update_geometry_and_tools() -> void:
 		
 		_hull_points.append(Vector3(local_point.x, 0.0, local_point.y))
 		_hull_points.append(Vector3(local_point.x, data.geometry_height, local_point.y))
+
+
+func _update_indicator() -> void:
+	if not _is_editor:
+		return
+	
+	if not is_instance_valid(_indicator):
+		_indicator = MeshInstance3D.new()
+		STUtilsNodes.add_generated_node(_indicator, _area)
+	
+	_indicator.mesh = _get_indicator_mesh() if not _hull_points.is_empty() else null
+
+
+func _get_indicator_mesh() -> ArrayMesh:
+	var array_mesh: ArrayMesh = ArrayMesh.new()
+	var surface_tool: SurfaceTool = SurfaceTool.new()
+	var cap_indices: PackedInt32Array = Geometry2D.triangulate_polygon(polygon)
+	
+	surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface_tool.set_material(_get_indicator_material())
+	
+	for point_index: int in _points_size:
+		var next_index: int = (point_index + 1) % _points_size
+		var bottom_a: Vector3 = _hull_points[point_index * 2]
+		var top_a: Vector3 = _hull_points[point_index * 2 + 1]
+		var bottom_b: Vector3 = _hull_points[next_index * 2]
+		var top_b: Vector3 = _hull_points[next_index * 2 + 1]
+		
+		surface_tool.add_vertex(bottom_a)
+		surface_tool.add_vertex(bottom_b)
+		surface_tool.add_vertex(top_b)
+		surface_tool.add_vertex(bottom_a)
+		surface_tool.add_vertex(top_b)
+		surface_tool.add_vertex(top_a)
+	
+	if not cap_indices.is_empty() and cap_indices.size() % ShaperTech.TRIANGLE_INDEX_COUNT == 0:
+		for cap_point_index: int in range(0, cap_indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
+			var i0: int = cap_indices[cap_point_index]
+			var i1: int = cap_indices[cap_point_index + 1]
+			var i2: int = cap_indices[cap_point_index + 2]
+			
+			surface_tool.add_vertex(_hull_points[i0 * 2])
+			surface_tool.add_vertex(_hull_points[i1 * 2])
+			surface_tool.add_vertex(_hull_points[i2 * 2])
+			surface_tool.add_vertex(_hull_points[i0 * 2 + 1])
+			surface_tool.add_vertex(_hull_points[i1 * 2 + 1])
+			surface_tool.add_vertex(_hull_points[i2 * 2 + 1])
+	
+	surface_tool.commit(array_mesh)
+	
+	return array_mesh
+
+
+func _get_indicator_material() -> StandardMaterial3D:
+	var indicator_material: StandardMaterial3D = StandardMaterial3D.new()
+	
+	indicator_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	indicator_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	indicator_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	indicator_material.no_depth_test = true
+	indicator_material.albedo_color = ShaperTech.TRIGGER_INDICATOR_COLOR
+	
+	return indicator_material
 
 
 func _update_area() -> void:
