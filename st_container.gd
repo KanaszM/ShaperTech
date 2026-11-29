@@ -50,6 +50,9 @@ func _build_children(origin: Node) -> void:
 		elif child is STMarker:
 			(child as STMarker).build()
 		
+		elif child is STTrigger:
+			(child as STTrigger).build()
+		
 		_build_children(child)
 
 

@@ -86,4 +86,50 @@ static func update_mesh_node(origin: Node2D, parent: Node, mesh: STMesh) -> STMe
 		mesh.mesh = null
 	
 	return mesh
+
+
+static func update_area_node(origin: Node2D, parent: Node, area: STArea) -> STArea:
+	if not is_instance_valid(area):
+		for child: Node in parent.get_children():
+			if child is STArea and (child as STArea).shaper == origin:
+				area = child as STArea
+				break
+	
+	if not is_instance_valid(area):
+		area = STArea.new()
+		area.shaper = origin
+		add_generated_node(area, parent)
+	
+	return area
+
+
+static func update_area_shape(
+	area: STArea,
+	enabled: bool,
+	layer_value: int,
+	mask_value: int,
+	hull_points: PackedVector3Array,
+	) -> void:
+		if not is_instance_valid(area):
+			return
+		
+		for child: Node in area.get_children():
+			if child is CollisionShape3D:
+				area.remove_child(child)
+				child.queue_free()
+		
+		area.collision_layer = layer_value
+		area.collision_mask = mask_value
+		area.monitoring = enabled
+		area.monitorable = enabled
+		
+		if not enabled or hull_points.size() < ShaperTech.MIN_POLYGON_POINTS:
+			return
+		
+		var collision_shape: CollisionShape3D = CollisionShape3D.new()
+		var convex_shape: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+		
+		convex_shape.points = hull_points
+		collision_shape.shape = convex_shape
+		add_generated_node(collision_shape, area)
 #endregion
