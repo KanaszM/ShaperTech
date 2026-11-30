@@ -77,6 +77,10 @@ func get_random_point() -> Vector2:
 	return STUtilsPolygon.get_random_polygon_point(polygon)
 
 
+func get_effective_height() -> float:
+	return data.geometry_height + STUtilsHierarchy.get_container_terrain_layer_auto_height(self)
+
+
 func get_collision() -> StaticBody3D:
 	return STUtilsNodes.get_collision(_mesh)
 
@@ -135,19 +139,21 @@ func _get_sibling_layers() -> Array[STTerrainLayer]:
 
 func _get_height_below(siblings: Array[STTerrainLayer]) -> float:
 	var height_below: float = 0.0
+	var effective_height: float = get_effective_height()
 	
 	for sibling: STTerrainLayer in siblings:
-		if sibling.data != null and sibling.data.geometry_height < data.geometry_height:
-			height_below = maxf(height_below, sibling.data.geometry_height)
+		if sibling.data != null and sibling.get_effective_height() < effective_height:
+			height_below = maxf(height_below, sibling.get_effective_height())
 	
 	return height_below
 
 
 func _get_higher_union(siblings: Array[STTerrainLayer]) -> PackedVector2Array:
 	var union_points: PackedVector2Array
+	var effective_height: float = get_effective_height()
 	
 	for sibling: STTerrainLayer in siblings:
-		if sibling.data != null and sibling.data.geometry_height > data.geometry_height:
+		if sibling.data != null and sibling.get_effective_height() > effective_height:
 			union_points = STUtilsPolygon.get_merged_polygon(union_points, sibling.polygon)
 	
 	return union_points
@@ -218,6 +224,7 @@ func _update_top() -> void:
 	var top_modulate: Color = (
 		materials.get_top_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
+	var effective_height: float = get_effective_height()
 	var min_point: Vector2 = _top_points[0]
 	var max_point: Vector2 = _top_points[0]
 	
@@ -269,9 +276,9 @@ func _update_top() -> void:
 			top_rotation
 			)
 		
-		var v0: Vector3 = Vector3(_top_points[i0].x, data.geometry_height, _top_points[i0].y)
-		var v1: Vector3 = Vector3(_top_points[i1].x, data.geometry_height, _top_points[i1].y)
-		var v2: Vector3 = Vector3(_top_points[i2].x, data.geometry_height, _top_points[i2].y)
+		var v0: Vector3 = Vector3(_top_points[i0].x, effective_height, _top_points[i0].y)
+		var v1: Vector3 = Vector3(_top_points[i1].x, effective_height, _top_points[i1].y)
+		var v2: Vector3 = Vector3(_top_points[i2].x, effective_height, _top_points[i2].y)
 		
 		STUtilsMesh.add_triangle(
 			_surface_tool, u0, v0, u1, v1, u2, v2, top_is_reversed, top_modulate
@@ -309,8 +316,24 @@ func _update_sides() -> void:
 	var segment_heights: PackedFloat64Array
 	var accumulated_perimeter: float = 0.0
 	var perimeter_length: float = 0.0
-	var wall_height: float = data.geometry_height - _below_height
-	var slope_segments: int = maxi(data.slope_segments, 1)
+	var effective_height: float = get_effective_height()
+	var wall_height: float = effective_height - _below_height
+	var effective_slope_percentage: float = (
+		data.slope_percentage + STUtilsHierarchy.get_container_terrain_slope_percentage(self)
+		)
+	var effective_slope_segments: int = maxi(
+		data.slope_segments + STUtilsHierarchy.get_container_terrain_slope_segments(self), 1
+		)
+	var effective_curve_value: float = clampf(
+		data.slope_curve_value + STUtilsHierarchy.get_container_terrain_slope_curve_value(self),
+		-1.0,
+		1.0,
+		)
+	var effective_curve_strength: float = maxf(
+		data.slope_curve_strength
+		+ STUtilsHierarchy.get_container_terrain_slope_curve_strength(self),
+		1.0,
+		)
 	var row_heights: PackedFloat64Array
 	var rows: Array[PackedVector2Array]
 	
@@ -327,10 +350,10 @@ func _update_sides() -> void:
 		segment_heights.append(segment_length)
 		perimeter_length += segment_length
 	
-	for row_idx: int in slope_segments + 1:
-		var t: float = float(row_idx) / float(slope_segments)
-		var offset_fraction: float = data.slope_curve.sample(t) if data.slope_curve != null else t
-		var offset_distance: float = offset_fraction * data.slope_percentage * wall_height
+	for row_idx: int in effective_slope_segments + 1:
+		var t: float = float(row_idx) / float(effective_slope_segments)
+		var offset_fraction: float = lerpf(t, pow(t, effective_curve_strength), effective_curve_value)
+		var offset_distance: float = offset_fraction * effective_slope_percentage * wall_height
 		var row: PackedVector2Array
 		
 		for point_idx: int in points_size:
@@ -339,7 +362,7 @@ func _update_sides() -> void:
 				* offset_distance
 				)
 		
-		row_heights.append(lerpf(data.geometry_height, _below_height, t))
+		row_heights.append(lerpf(effective_height, _below_height, t))
 		rows.append(row)
 	
 	for point_idx: int in points_size:
@@ -464,7 +487,7 @@ func _to_string() -> String:
 	return "%s(points: %d, height: %.2f, scale: %.2f)" % [
 		NAME,
 		_points_size,
-		data.geometry_height if data != null else 0.0,
+		get_effective_height() if data != null else 0.0,
 		data.geometry_scale if data != null else ShaperTech.DEFAULT_GEOMETRY_SCALE,
 		]
 #endregion

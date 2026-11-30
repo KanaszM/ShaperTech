@@ -20,7 +20,10 @@ const NAME: String = "STTerrainLayerData"
 @export_group("Slope", "slope_")
 @export_range(0.0, 1.0, 0.01) var slope_percentage: float
 @export_range(1, 16, 1) var slope_segments: int = 1
-@export var slope_curve: Curve
+
+@export_subgroup("Curve", "slope_curve_")
+@export_range(-1.0, 1.0, 0.001) var slope_curve_value: float
+@export_range(1.0, 8.0, 0.01, "or_greater") var slope_curve_strength: float = 3.0
 
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true

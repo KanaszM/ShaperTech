@@ -54,4 +54,6 @@ const MARKER_COLOR_DIRECTION: Color = Color("8da5f3")
 const MARKER_COLOR_HEIGHT: Color = Color("d4dcfc")
 
 const TRIGGER_INDICATOR_COLOR: Color = Color("8eefda", 0.25)
+
+const TERRAIN_LAYER_AUTO_COLOR_HUE_STEP: float = 0.6180339887
 #endregion
