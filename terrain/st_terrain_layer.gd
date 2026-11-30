@@ -372,7 +372,7 @@ func _update_sides() -> void:
 		var u0: float = accumulated_perimeter
 		var u1: float = accumulated_perimeter + segment_length
 		
-		for band: int in slope_segments:
+		for band: int in effective_slope_segments:
 			var v_top: float = row_heights[band] - _below_height
 			var v_bot: float = row_heights[band + 1] - _below_height
 			
