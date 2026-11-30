@@ -88,6 +88,33 @@ static func update_mesh_node(origin: Node2D, parent: Node, mesh: STMesh) -> STMe
 	return mesh
 
 
+static func update_pivot_node(origin: Node2D, parent: Node, pivot: STPivot3D) -> STPivot3D:
+	if not is_instance_valid(pivot):
+		for child: Node in parent.get_children():
+			if child is STPivot3D and (child as STPivot3D).shaper == origin:
+				pivot = child as STPivot3D
+				break
+	
+	if not is_instance_valid(pivot):
+		pivot = STPivot3D.new()
+		pivot.shaper = origin
+		add_generated_node(pivot, parent)
+	
+	return pivot
+
+
+static func update_pivot_parent(
+	origin: Node2D, parent: Node, pivot_enabled: bool, pivot_external: Node3D, pivot: STPivot3D
+	) -> STPivot3D:
+		if pivot_external != null or not pivot_enabled:
+			if is_instance_valid(pivot):
+				pivot.queue_free()
+			
+			return null
+		
+		return update_pivot_node(origin, parent, pivot)
+
+
 static func update_area_node(origin: Node2D, parent: Node, area: STArea) -> STArea:
 	if not is_instance_valid(area):
 		for child: Node in parent.get_children():

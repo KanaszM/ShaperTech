@@ -14,6 +14,10 @@ const NAME: String = "STTrigger"
 @export var parent_custom_node: Node
 @export var parent_sync_position: bool = true
 
+@export_group("Pivot", "pivot_")
+@export var pivot_enabled: bool = false
+@export var pivot_external: Node3D
+
 @export_group("Tools", "tool_")
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
@@ -77,6 +81,7 @@ var _parent: Node
 var _parent_origin: Vector2
 
 var _area: STArea
+var _pivot: STPivot3D
 var _indicator: MeshInstance3D
 var _hull_points: PackedVector3Array
 
@@ -112,6 +117,10 @@ func get_random_point() -> Vector2:
 
 func get_area() -> Area3D:
 	return _area
+
+
+func get_pivot() -> Node3D:
+	return pivot_external if pivot_external != null else _pivot
 #endregion
 
 #region Private Methods
@@ -133,7 +142,8 @@ func _update_parent() -> void:
 
 
 func _update_nodes() -> void:
-	_area = STUtilsNodes.update_area_node(self, _parent, _area)
+	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
+	_area = STUtilsNodes.update_area_node(self, get_pivot() if get_pivot() != null else _parent, _area)
 
 
 func _update_geometry_and_tools() -> void:

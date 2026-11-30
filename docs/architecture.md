@@ -23,15 +23,20 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STFloor` | `Polygon2D` | Flat polygon generation and polygon-editing tools |
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |
 | `STWall` | `Line2D` | Polyline surface generation |
+| `STTerrainContainer` | `STContainer` | Recursive build dispatch for a stack of sibling terrain layers |
+| `STTerrainLayer` | `Polygon2D` | Boolean-clipped stepped terrain band (visible top band plus perimeter risers) |
 | `STPolygonData` | `Resource` | Polygon geometry and collision settings |
 | `STFloorData` | `Resource` | Floor geometry and collision settings |
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
+| `STTerrainLayerData` | `Resource` | Terrain layer geometry and collision settings |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
 | `STWallMaterials` | `Resource` | Front, Back settings and override resolution |
+| `STTerrainLayerMaterials` | `Resource` | Top, Sides settings |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
+| `STPivot3D` | `Node3D` | Generated, animation-safe transform handle inserted between a shaper's output and its parent |
 
 The shapers are independent concrete classes, not subclasses of a common custom
 shaper base. Shared static logic lives in the `utils/` helper classes (see
@@ -75,6 +80,11 @@ Each shaper resets its previous calculated arrays and mesh references, then:
 Polygon and Floor use `Geometry2D.triangulate_polygon`.
 Slope samples its two edges at the configured subdivisions.
 Wall builds each adjacent point pair independently.
+Each terrain layer additionally merges the polygons of siblings with a
+strictly greater height (`Geometry2D.merge_polygons`) and clips its own ring
+against that union (`Geometry2D.clip_polygons`) before triangulating the
+remaining visible top band; its perimeter risers always use its own
+unclipped ring, extruded down to the tallest sibling below it (or to `0.0`).
 
 STUtilsMesh surface completion skips empty vertex arrays, generates normals and
 tangents, and commits to the target ArrayMesh. Its triangle helper omits
@@ -97,7 +107,7 @@ class directly (for example `STUtilsMaterials.get_uv(...)`,
 | `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_collision`, `get_collision`, `get_collision_shape` |
 | `STUtilsMaterials` | `utils/st_utils_materials.gd` | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces`, `get_uv`, `get_rotated_uv`, `rotate_uv` |
 | `STUtilsMesh` | `utils/st_utils_mesh.gd` | `add_triangle`, `add_quad`, `finish_surface` |
-| `STUtilsPolygon` | `utils/st_utils_polygon.gd` | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon` |
+| `STUtilsPolygon` | `utils/st_utils_polygon.gd` | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon`, `get_merged_polygon`, `get_clipped_polygon` |
 | `STUtilsPresets` | `utils/st_utils_presets.gd` | `get_circle_points`, `get_rectangle_points`, `get_torus_points` |
 
 Generated node helpers look for matching `shaper` references under the selected
@@ -109,6 +119,21 @@ and are never saved with the scene.
 These helpers are not a scene-wide registry. They do not migrate output when
 a custom parent changes or remove external output when its authoring node is
 deleted.
+
+## Animation pivots
+
+`STWall`, `STFloor`, `STPolygon`, `STSlope`, and `STTrigger` each expose an opt-in
+`Pivot` export group (`pivot_enabled`, `pivot_external`) and a `get_pivot()` getter.
+When `pivot_external` is assigned, generated output is parented under that node
+instead of the shaper's own resolved parent; otherwise, when `pivot_enabled` is
+`true`, a found-or-created `STPivot3D` serves the same role. A pivot's own
+transform is never reset by `build()`, so external code (an `AnimationPlayer` or
+`Tween`) can move, rotate, or scale it at any time without fighting a rebuild.
+Leaving both settings at their defaults keeps the resolved parent identical to
+the pre-pivot behavior. `STContainer` can cascade one `pivot_shared_node` to the
+direct pivot-eligible children it builds, so a multi-shaper assembly (for
+example a door built from a frame, slab, and handle) can share a single
+animatable pivot.
 
 ## Resource and lifecycle boundaries
 

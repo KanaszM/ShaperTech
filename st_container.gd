@@ -10,6 +10,9 @@ const NAME: String = "STContainer"
 @export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var height_offset: float
 @export var build_on_ready: bool = true
+
+@export_group("Pivot", "pivot_")
+@export var pivot_shared_node: Node3D
 #endregion
 
 #region Public Methods
@@ -33,15 +36,27 @@ func _build_children(origin: Node) -> void:
 			continue
 		
 		if child is STPolygon:
+			if pivot_shared_node != null:
+				(child as STPolygon).pivot_external = pivot_shared_node
+			
 			(child as STPolygon).build()
 		
 		elif child is STSlope:
+			if pivot_shared_node != null:
+				(child as STSlope).pivot_external = pivot_shared_node
+			
 			(child as STSlope).build()
 		
 		elif child is STWall:
+			if pivot_shared_node != null:
+				(child as STWall).pivot_external = pivot_shared_node
+			
 			(child as STWall).build()
 		
 		elif child is STFloor:
+			if pivot_shared_node != null:
+				(child as STFloor).pivot_external = pivot_shared_node
+			
 			(child as STFloor).build()
 		
 		elif child is STAnchor3D:
@@ -51,7 +66,13 @@ func _build_children(origin: Node) -> void:
 			(child as STMarker).build()
 		
 		elif child is STTrigger:
+			if pivot_shared_node != null:
+				(child as STTrigger).pivot_external = pivot_shared_node
+			
 			(child as STTrigger).build()
+		
+		elif child is STTerrainLayer:
+			(child as STTerrainLayer).build()
 		
 		_build_children(child)
 

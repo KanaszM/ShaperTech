@@ -14,6 +14,10 @@ const NAME: String = "STSlope"
 @export_group("Parent", "parent_")
 @export var parent_custom_node: Node
 @export var parent_sync_position: bool = true
+
+@export_group("Pivot", "pivot_")
+@export var pivot_enabled: bool = false
+@export var pivot_external: Node3D
 #endregion
 
 #region Private Variables
@@ -23,6 +27,7 @@ var _parent: Node
 var _parent_origin: Vector2
 
 var _mesh: STMesh
+var _pivot: STPivot3D
 var _array_mesh: ArrayMesh
 var _surface_tool: SurfaceTool
 
@@ -91,6 +96,10 @@ func get_collision() -> StaticBody3D:
 
 func get_collision_shape() -> CollisionShape3D:
 	return STUtilsNodes.get_collision_shape(_mesh)
+
+
+func get_pivot() -> Node3D:
+	return pivot_external if pivot_external != null else _pivot
 #endregion
 
 #region Private Methods
@@ -124,7 +133,8 @@ func _update_parent() -> void:
 
 
 func _update_nodes() -> void:
-	_mesh = STUtilsNodes.update_mesh_node(self, _parent, _mesh)
+	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
+	_mesh = STUtilsNodes.update_mesh_node(self, get_pivot() if get_pivot() != null else _parent, _mesh)
 
 
 func _update_geometry_and_tools() -> void:
