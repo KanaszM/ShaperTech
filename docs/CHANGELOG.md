@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- Added `STTerrain`, a new `Sprite2D`-based shaper that builds a 3D heightmap
+  grid from an assigned noise or image texture, plus its `STTerrainData`
+  (starting height, height scale, grid resolution, collision) and
+  `STTerrainMaterials` (Top-only) resources. Unlike every other shaper,
+  `STTerrain` reads its own node's native `rotation`/`scale`/`skew` directly
+  instead of custom Data-resource fields, since `Sprite2D` has no bespoke
+  point-editing tool to decouple from the transform gizmo — this gives a
+  WYSIWYG footprint matching exactly what is drawn in the 2D editor. Sampling
+  uses `Noise.get_noise_2d()` directly for a `NoiseTexture2D` (synchronous,
+  but an approximation of its rendered preview), or an `Image`'s red channel
+  for any other texture. `STContainer._build_children()` now also dispatches
+  to and pivot-cascades into `STTerrain`. See [Terrain](terrain.md).
 - Fixed the Expand/Shrink offset tool on `STPolygon`, `STFloor`, and
   `STTrigger` almost never applying: `Geometry2D.offset_polygon` (Clipper)
   essentially never preserves the outline's point count, which the tools

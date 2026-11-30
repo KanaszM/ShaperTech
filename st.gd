@@ -27,9 +27,15 @@ const MAX_PRESET_DETAIL: int = 128
 const MIN_CURVE_SEGMENTS: int = 1
 const MIN_CORNER_RATIO: float = 0.0
 const MAX_CORNER_RATIO: float = 1.0
+const MIN_GRID_RESOLUTION: int = 1
+const MAX_GRID_RESOLUTION: int = 256
 
 const ERROR_GEOMETRY_SCALE_MUST_BE_POSITIVE: String = (
 	"%s geometry_scale must be greater than zero."
+	)
+const ERROR_TERRAIN_TEXTURE_REQUIRED: String = "%s requires a texture to build terrain."
+const ERROR_TERRAIN_IMAGE_UNAVAILABLE: String = (
+	"%s could not read image data from its texture."
 	)
 
 const ICON_TOOL_BUILD: String = "MeshInstance3D"

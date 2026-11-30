@@ -71,6 +71,12 @@ func _build_children(origin: Node) -> void:
 			
 			(child as STTrigger).build()
 		
+		elif child is STTerrain:
+			if pivot_shared_node != null:
+				(child as STTerrain).pivot_external = pivot_shared_node
+			
+			(child as STTerrain).build()
+		
 		_build_children(child)
 
 

@@ -187,7 +187,8 @@ in the tree by the time `build()` returns; no waiting is required.
 | `STSlope` | `get_polygon_points() -> PackedVector2Array` | Last-built local rectangular footprint, four points |
 | `STSlope` | `get_polygon_border() -> PackedVector2Array` | Same footprint, closed with a fifth point |
 | `STWall` | `get_calculated_points() -> PackedVector2Array` | Last-built rotated/offset points before scale division |
-| All data classes | `get_top_position() -> float` | Distance plus nominal height, or distance alone for Floor |
+| `STTerrain` | `build() -> void` | Rebuilds the heightmap grid; has no `get_random_point()` |
+| All data classes | `get_top_position() -> float` | Distance plus nominal height, or distance alone for Floor; starting height plus height scale for Terrain |
 
 `get_collision()` returns whatever `StaticBody3D` currently exists under the
 generated mesh node, independent of whether collision is enabled; use it to

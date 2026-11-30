@@ -23,14 +23,17 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STFloor` | `Polygon2D` | Flat polygon generation and polygon-editing tools |
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |
 | `STWall` | `Line2D` | Polyline surface generation |
+| `STTerrain` | `Sprite2D` | Heightmap grid generation from a noise or image texture |
 | `STPolygonData` | `Resource` | Polygon geometry and collision settings |
 | `STFloorData` | `Resource` | Floor geometry and collision settings |
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
+| `STTerrainData` | `Resource` | Terrain starting height, height scale, grid resolution, and collision settings |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
 | `STWallMaterials` | `Resource` | Front, Back settings and override resolution |
+| `STTerrainMaterials` | `Resource` | Top-only settings; no Bottom or Override group |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
 | `STPivot3D` | `Node3D` | Generated, animation-safe transform handle inserted between a shaper's output and its parent |
 
@@ -76,6 +79,9 @@ Each shaper resets its previous calculated arrays and mesh references, then:
 Polygon and Floor use `Geometry2D.triangulate_polygon`.
 Slope samples its two edges at the configured subdivisions.
 Wall builds each adjacent point pair independently.
+Terrain samples one elevation per grid vertex (directly from a `Noise`
+resource, or from a decompressed `Image`'s red channel) and emits one quad
+per grid cell, instead of triangulating a drawn outline.
 
 STUtilsMesh surface completion skips empty vertex arrays, generates normals and
 tangents, and commits to the target ArrayMesh. Its triangle helper omits
@@ -113,8 +119,9 @@ deleted.
 
 ## Animation pivots
 
-`STWall`, `STFloor`, `STPolygon`, `STSlope`, and `STTrigger` each expose an opt-in
-`Pivot` export group (`pivot_enabled`, `pivot_external`) and a `get_pivot()` getter.
+`STWall`, `STFloor`, `STPolygon`, `STSlope`, `STTrigger`, and `STTerrain` each
+expose an opt-in `Pivot` export group (`pivot_enabled`, `pivot_external`) and
+a `get_pivot()` getter.
 When `pivot_external` is assigned, generated output is parented under that node
 instead of the shaper's own resolved parent; otherwise, when `pivot_enabled` is
 `true`, a found-or-created `STPivot3D` serves the same role. A pivot's own

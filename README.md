@@ -38,6 +38,7 @@ Use an `STContainer` to build several shapers together.
 | [Floor](docs/floor.md) | Flat surfaces and ceilings |
 | [Slope](docs/slope.md) | Ramp direction, curves, flipped geometry, and corner heights |
 | [Wall](docs/wall.md) | Polylines, two-sided surfaces, and skew |
+| [Terrain](docs/terrain.md) | Heightmap grids from a noise or image texture |
 | [Materials and UVs](docs/materials-and-uvs.md) | Surface groups, overrides, tiling, direction, and winding |
 | [Containers](docs/containers.md) | Recursive builds, startup precedence, and height offsets |
 | [Markers](docs/markers.md) | Converting a 2D marker's position, rotation, and height into a 3D transform |
