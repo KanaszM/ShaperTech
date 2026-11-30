@@ -18,7 +18,6 @@ const NAME: String = "STTerrainLayer"
 @export_group("Tools", "tool_")
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
-@export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
 @export var tool_offset_ring_points: PackedVector2Array
 @export_tool_button(
 	"Expand", ShaperTech.ICON_TOOL_OFFSET_EXPAND
@@ -311,6 +310,9 @@ func _update_sides() -> void:
 	var accumulated_perimeter: float = 0.0
 	var perimeter_length: float = 0.0
 	var wall_height: float = data.geometry_height - _below_height
+	var slope_segments: int = maxi(data.slope_segments, 1)
+	var row_heights: PackedFloat64Array
+	var rows: Array[PackedVector2Array]
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -325,6 +327,21 @@ func _update_sides() -> void:
 		segment_heights.append(segment_length)
 		perimeter_length += segment_length
 	
+	for row_idx: int in slope_segments + 1:
+		var t: float = float(row_idx) / float(slope_segments)
+		var offset_fraction: float = data.slope_curve.sample(t) if data.slope_curve != null else t
+		var offset_distance: float = offset_fraction * data.slope_percentage * wall_height
+		var row: PackedVector2Array
+		
+		for point_idx: int in points_size:
+			row.append(
+				_points[point_idx] + STUtilsPolygon.get_vertex_normal(_points, point_idx)
+				* offset_distance
+				)
+		
+		row_heights.append(lerpf(data.geometry_height, _below_height, t))
+		rows.append(row)
+	
 	for point_idx: int in points_size:
 		var next_point_idx: int = (point_idx + 1) % points_size
 		var segment_length: float = segment_heights[point_idx]
@@ -332,67 +349,75 @@ func _update_sides() -> void:
 		var u0: float = accumulated_perimeter
 		var u1: float = accumulated_perimeter + segment_length
 		
-		var uv1: Vector2 = STUtilsMaterials.get_rotated_uv(
-			Vector2(u1, 0.0),
-			Vector2.ZERO,
-			perimeter_length,
-			wall_height,
-			sides_tile_horizontal,
-			sides_tile_vertical,
-			sides_texture_direction,
-			sides_rotation
-			)
-		var uv2: Vector2 = STUtilsMaterials.get_rotated_uv(
-			Vector2(u1, wall_height),
-			Vector2.ZERO,
-			perimeter_length,
-			wall_height,
-			sides_tile_horizontal,
-			sides_tile_vertical,
-			sides_texture_direction,
-			sides_rotation
-			)
-		var uv3: Vector2 = STUtilsMaterials.get_rotated_uv(
-			Vector2(u0, wall_height),
-			Vector2.ZERO,
-			perimeter_length,
-			wall_height,
-			sides_tile_horizontal,
-			sides_tile_vertical,
-			sides_texture_direction,
-			sides_rotation
-			)
-		var uv4: Vector2 = STUtilsMaterials.get_rotated_uv(
-			Vector2(u0, 0.0),
-			Vector2.ZERO,
-			perimeter_length,
-			wall_height,
-			sides_tile_horizontal,
-			sides_tile_vertical,
-			sides_texture_direction,
-			sides_rotation
-			)
-		
-		var v_top1: Vector3 = Vector3(
-			_points[point_idx].x, data.geometry_height, _points[point_idx].y
-			)
-		var v_top2: Vector3 = Vector3(
-			_points[next_point_idx].x, data.geometry_height, _points[next_point_idx].y
-			)
-		var v_bot1: Vector3 = Vector3(_points[point_idx].x, _below_height, _points[point_idx].y)
-		var v_bot2: Vector3 = Vector3(
-			_points[next_point_idx].x, _below_height, _points[next_point_idx].y
-			)
-		
-		STUtilsMesh.add_quad(
-			_surface_tool,
-			uv1, v_bot1,
-			uv2, v_top1,
-			uv3, v_top2,
-			uv4, v_bot2,
-			sides_is_reversed,
-			sides_modulate
-			)
+		for band: int in slope_segments:
+			var v_top: float = row_heights[band] - _below_height
+			var v_bot: float = row_heights[band + 1] - _below_height
+			
+			var uv1: Vector2 = STUtilsMaterials.get_rotated_uv(
+				Vector2(u1, v_bot),
+				Vector2.ZERO,
+				perimeter_length,
+				wall_height,
+				sides_tile_horizontal,
+				sides_tile_vertical,
+				sides_texture_direction,
+				sides_rotation
+				)
+			var uv2: Vector2 = STUtilsMaterials.get_rotated_uv(
+				Vector2(u1, v_top),
+				Vector2.ZERO,
+				perimeter_length,
+				wall_height,
+				sides_tile_horizontal,
+				sides_tile_vertical,
+				sides_texture_direction,
+				sides_rotation
+				)
+			var uv3: Vector2 = STUtilsMaterials.get_rotated_uv(
+				Vector2(u0, v_top),
+				Vector2.ZERO,
+				perimeter_length,
+				wall_height,
+				sides_tile_horizontal,
+				sides_tile_vertical,
+				sides_texture_direction,
+				sides_rotation
+				)
+			var uv4: Vector2 = STUtilsMaterials.get_rotated_uv(
+				Vector2(u0, v_bot),
+				Vector2.ZERO,
+				perimeter_length,
+				wall_height,
+				sides_tile_horizontal,
+				sides_tile_vertical,
+				sides_texture_direction,
+				sides_rotation
+				)
+			
+			var v_top1: Vector3 = Vector3(
+				rows[band][point_idx].x, row_heights[band], rows[band][point_idx].y
+				)
+			var v_top2: Vector3 = Vector3(
+				rows[band][next_point_idx].x, row_heights[band], rows[band][next_point_idx].y
+				)
+			var v_bot1: Vector3 = Vector3(
+				rows[band + 1][point_idx].x, row_heights[band + 1], rows[band + 1][point_idx].y
+				)
+			var v_bot2: Vector3 = Vector3(
+				rows[band + 1][next_point_idx].x,
+				row_heights[band + 1],
+				rows[band + 1][next_point_idx].y
+				)
+			
+			STUtilsMesh.add_quad(
+				_surface_tool,
+				uv1, v_bot1,
+				uv2, v_top1,
+				uv3, v_top2,
+				uv4, v_bot2,
+				sides_is_reversed,
+				sides_modulate
+				)
 		
 		accumulated_perimeter += segment_length
 	
@@ -418,7 +443,7 @@ func _update_collision() -> void:
 
 func _execute_tool_offset(mode: bool) -> void:
 	var offsetted: PackedVector2Array = STUtilsPolygon.get_offsetted_polygon(
-		polygon, mode, tool_offset_delta, tool_offset_join_type
+		polygon, mode, tool_offset_delta
 		)
 	
 	if offsetted.size() == polygon.size():

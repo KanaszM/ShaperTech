@@ -67,13 +67,14 @@ visible immediately; see [Coordinates and building](coordinates-and-building.md)
 
 | Button | Inputs | Result |
 | --- | --- | --- |
-| Expand | `tool_offset_delta`, `tool_offset_join_type`, ring targeting below | Pushes the targeted outline(s) outward by the absolute delta |
+| Expand | `tool_offset_delta`, ring targeting below | Pushes the targeted outline(s) outward by the absolute delta |
 | Shrink | Same | Pushes the targeted outline(s) inward by the absolute delta |
 | Horizontally | None | Mirrors local X about the outline's bounding-box center |
 | Vertically | None | Mirrors local Y about the outline's bounding-box center |
 
-Offset distance is in drawing units. Join type is a Godot
-`Geometry2D.PolyJoinType`, defaulting to `JOIN_SQUARE`.
+Offset distance is in drawing units. Each vertex moves along its own vertex
+normal (the averaged direction of its two adjacent edge normals) by the
+offset distance, which always preserves the outline's point count.
 
 ### Expand/Shrink ring targeting
 
@@ -82,17 +83,14 @@ Expand/Shrink affects:
 
 | `top` | `bottom` | Behavior |
 | --- | --- | --- |
-| off | off | Whole outline: replaces `polygon` via `Geometry2D.offset_polygon` (Clipper), same as before targeting existed; clears both ring overrides |
+| off | off | Whole outline: replaces `polygon` via the vertex-normal push, same as before targeting existed; clears both ring overrides |
 | on | off | Offsets only the top ring's current outline (`tool_offset_ring_points_top`, or `polygon` if empty), storing the result back into `tool_offset_ring_points_top` |
 | off | on | Same, for `tool_offset_ring_points_bottom` |
 | on | on | Treated the same as off/off: whole outline, both ring overrides cleared |
 
-If offsetting produces multiple polygons, only the first result is used. If a
-single-ring offset's point count no longer matches `polygon.size()` (can
-happen on sharp/concave shapes), that click is silently skipped and the ring
-keeps its previous shape. A ring override is a full alternate outline in the
-same pre-rotation/pre-scale space as `polygon`; an empty override means that
-ring just uses the shared `polygon` outline.
+A ring override is a full alternate outline in the same pre-rotation/pre-scale
+space as `polygon`; an empty override means that ring just uses the shared
+`polygon` outline.
 
 ### Jitter
 

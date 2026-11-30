@@ -22,7 +22,6 @@ const NAME: String = "STPolygon"
 @export_group("Tools", "tool_")
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
-@export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
 @export var tool_offset_target_top: bool
 @export var tool_offset_target_bottom: bool
 @export var tool_offset_ring_points_top: PackedVector2Array
@@ -616,7 +615,7 @@ func _execute_tool_offset(mode: bool) -> void:
 	if tool_offset_target_top != tool_offset_target_bottom:
 		var use_top: bool = tool_offset_target_top
 		var offsetted: PackedVector2Array = STUtilsPolygon.get_offsetted_polygon(
-			_get_ring_target_points(use_top), mode, tool_offset_delta, tool_offset_join_type
+			_get_ring_target_points(use_top), mode, tool_offset_delta
 			)
 		
 		if offsetted.size() == polygon.size():
@@ -624,7 +623,7 @@ func _execute_tool_offset(mode: bool) -> void:
 	
 	else:
 		var offsetted: PackedVector2Array = STUtilsPolygon.get_offsetted_polygon(
-			polygon, mode, tool_offset_delta, tool_offset_join_type
+			polygon, mode, tool_offset_delta
 			)
 		
 		if offsetted.size() == polygon.size():

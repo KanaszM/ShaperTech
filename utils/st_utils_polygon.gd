@@ -38,16 +38,20 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 
 
 static func get_offsetted_polygon(
-	points: PackedVector2Array, expand: bool, distance: float, join_type: Geometry2D.PolyJoinType
+	points: PackedVector2Array, expand: bool, distance: float
 	) -> PackedVector2Array:
-		if points.is_empty():
+		var size: int = points.size()
+		
+		if size < ShaperTech.MIN_POLYGON_POINTS:
 			return PackedVector2Array()
 		
-		var results: Array[PackedVector2Array] = Geometry2D.offset_polygon(
-			points, absf(distance) if expand else -absf(distance), join_type
-			)
+		var result: PackedVector2Array = points.duplicate()
+		var delta: float = absf(distance) if expand else -absf(distance)
 		
-		return PackedVector2Array() if results.is_empty() else results[0]
+		for index: int in size:
+			result[index] += get_vertex_normal(points, index) * delta
+		
+		return result
 
 
 static func get_flipped_polygon(

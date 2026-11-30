@@ -22,7 +22,6 @@ const NAME: String = "STFloor"
 @export_group("Tools", "tool_")
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
-@export var tool_offset_join_type: Geometry2D.PolyJoinType = Geometry2D.PolyJoinType.JOIN_SQUARE
 @export_tool_button(
 	"Expand", ShaperTech.ICON_TOOL_OFFSET_EXPAND
 	) var tool_offset_expand: Callable = _execute_tool_offset.bind(true)
@@ -409,9 +408,7 @@ func _update_collision() -> void:
 
 
 func _execute_tool_offset(mode: bool) -> void:
-	polygon = STUtilsPolygon.get_offsetted_polygon(
-		polygon, mode, tool_offset_delta, tool_offset_join_type
-		)
+	polygon = STUtilsPolygon.get_offsetted_polygon(polygon, mode, tool_offset_delta)
 	build()
 
 

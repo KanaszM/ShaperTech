@@ -17,6 +17,11 @@ const NAME: String = "STTerrainLayerData"
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
+@export_group("Slope", "slope_")
+@export_range(0.0, 1.0, 0.01) var slope_percentage: float
+@export_range(1, 16, 1) var slope_segments: int = 1
+@export var slope_curve: Curve
+
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool
