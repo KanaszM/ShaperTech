@@ -130,6 +130,33 @@ static func get_jittered_polygon(
 		return result
 
 
+static func get_merged_polygon(
+	points_a: PackedVector2Array, points_b: PackedVector2Array
+	) -> PackedVector2Array:
+		if points_a.is_empty():
+			return points_b
+		
+		if points_b.is_empty():
+			return points_a
+		
+		var results: Array[PackedVector2Array] = Geometry2D.merge_polygons(points_a, points_b)
+		
+		return points_a if results.is_empty() else results[0]
+
+
+static func get_clipped_polygon(
+	subject_points: PackedVector2Array, clip_points: PackedVector2Array
+	) -> PackedVector2Array:
+		if subject_points.is_empty() or clip_points.is_empty():
+			return subject_points
+		
+		var results: Array[PackedVector2Array] = Geometry2D.clip_polygons(
+			subject_points, clip_points
+			)
+		
+		return PackedVector2Array() if results.is_empty() else results[0]
+
+
 static func get_subdivided_polygon(points: PackedVector2Array) -> PackedVector2Array:
 	var size: int = points.size()
 	
