@@ -23,18 +23,14 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STFloor` | `Polygon2D` | Flat polygon generation and polygon-editing tools |
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |
 | `STWall` | `Line2D` | Polyline surface generation |
-| `STTerrainContainer` | `STContainer` | Recursive build dispatch for a stack of sibling terrain layers |
-| `STTerrainLayer` | `Polygon2D` | Boolean-clipped stepped terrain band (visible top band plus perimeter risers) |
 | `STPolygonData` | `Resource` | Polygon geometry and collision settings |
 | `STFloorData` | `Resource` | Floor geometry and collision settings |
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
-| `STTerrainLayerData` | `Resource` | Terrain layer geometry and collision settings |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
 | `STWallMaterials` | `Resource` | Front, Back settings and override resolution |
-| `STTerrainLayerMaterials` | `Resource` | Top, Sides settings |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
 | `STPivot3D` | `Node3D` | Generated, animation-safe transform handle inserted between a shaper's output and its parent |
 
@@ -80,11 +76,6 @@ Each shaper resets its previous calculated arrays and mesh references, then:
 Polygon and Floor use `Geometry2D.triangulate_polygon`.
 Slope samples its two edges at the configured subdivisions.
 Wall builds each adjacent point pair independently.
-Each terrain layer additionally merges the polygons of siblings with a
-strictly greater height (`Geometry2D.merge_polygons`) and clips its own ring
-against that union (`Geometry2D.clip_polygons`) before triangulating the
-remaining visible top band; its perimeter risers always use its own
-unclipped ring, extruded down to the tallest sibling below it (or to `0.0`).
 
 STUtilsMesh surface completion skips empty vertex arrays, generates normals and
 tangents, and commits to the target ArrayMesh. Its triangle helper omits

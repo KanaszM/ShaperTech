@@ -4,24 +4,15 @@
 
 ## [Unreleased]
 
-- Added optional sloped/curved side walls to `STTerrainLayer`: new
-  `slope_percentage`, `slope_segments`, and `slope_curve` exports (`Slope`
-  group) subdivide each side quad into that many vertical bands, pushing each
-  intermediate ring outward along its vertex normals by up to
-  `slope_percentage` of the wall height (weighted by `slope_curve` if set, a
-  linear ramp otherwise). This lets terrain walls meld into the layer below
-  with a natural slope instead of a single straight vertical quad. Defaults
-  (`0%`, `1` segment, no curve) reproduce the previous straight-wall geometry
-  exactly.
-- Fixed the Expand/Shrink offset tool on `STPolygon`, `STFloor`, `STTrigger`,
-  and `STTerrainLayer` almost never applying: `Geometry2D.offset_polygon`
-  (Clipper) essentially never preserves the outline's point count, which the
-  tools relied on for validation, so most clicks were silently rejected.
+- Fixed the Expand/Shrink offset tool on `STPolygon`, `STFloor`, and
+  `STTrigger` almost never applying: `Geometry2D.offset_polygon` (Clipper)
+  essentially never preserves the outline's point count, which the tools
+  relied on for validation, so most clicks were silently rejected.
   `STUtilsPolygon.get_offsetted_polygon()` now instead pushes every vertex
   along its own vertex normal by the offset distance (the same technique
   already used by Jitter), which always preserves point count by
   construction. The now-unused `tool_offset_join_type` export has been
-  removed from all four classes.
+  removed from all three classes.
 - Replaced scattered magic numbers and strings across all four shapers,
   `STMarker`, `STContainer`, `STAnchor3D`, and their shared `utils/` helpers
   with named constants on `ShaperTech` (for example `MIN_POLYGON_POINTS`,

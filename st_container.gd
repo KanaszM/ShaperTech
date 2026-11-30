@@ -71,9 +71,6 @@ func _build_children(origin: Node) -> void:
 			
 			(child as STTrigger).build()
 		
-		elif child is STTerrainLayer:
-			(child as STTerrainLayer).build()
-		
 		_build_children(child)
 
 
