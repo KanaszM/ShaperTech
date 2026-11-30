@@ -15,6 +15,10 @@ const NAME: String = "STPolygon"
 @export var parent_custom_node: Node
 @export var parent_sync_position: bool = true
 
+@export_group("Pivot", "pivot_")
+@export var pivot_enabled: bool = false
+@export var pivot_external: Node3D
+
 @export_group("Tools", "tool_")
 @export_subgroup("Offset", "tool_offset_")
 @export var tool_offset_delta: float
@@ -97,6 +101,7 @@ var _parent: Node
 var _parent_origin: Vector2
 
 var _mesh: STMesh
+var _pivot: STPivot3D
 var _array_mesh: ArrayMesh
 var _surface_tool: SurfaceTool
 
@@ -149,6 +154,10 @@ func get_collision() -> StaticBody3D:
 
 func get_collision_shape() -> CollisionShape3D:
 	return STUtilsNodes.get_collision_shape(_mesh)
+
+
+func get_pivot() -> Node3D:
+	return pivot_external if pivot_external != null else _pivot
 #endregion
 
 #region Private Methods
@@ -182,7 +191,8 @@ func _update_parent() -> void:
 
 
 func _update_nodes() -> void:
-	_mesh = STUtilsNodes.update_mesh_node(self, _parent, _mesh)
+	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
+	_mesh = STUtilsNodes.update_mesh_node(self, get_pivot() if get_pivot() != null else _parent, _mesh)
 
 
 func _update_geometry_and_tools() -> void:
@@ -489,8 +499,6 @@ func _update_sides() -> void:
 	for point_idx: int in _points_size:
 		var next_point_idx: int = (point_idx + 1) % _points_size
 		
-		var p0: Vector2 = _points[point_idx]
-		var p1: Vector2 = _points[next_point_idx]
 		var segment_length: float = segment_heights[point_idx]
 		
 		var u0: float = accumulated_perimeter
@@ -615,11 +623,13 @@ func _execute_tool_offset(mode: bool) -> void:
 			_set_ring_target_points(use_top, offsetted)
 	
 	else:
-		polygon = STUtilsPolygon.get_offsetted_polygon(
+		var offsetted: PackedVector2Array = STUtilsPolygon.get_offsetted_polygon(
 			polygon, mode, tool_offset_delta, tool_offset_join_type
 			)
-		tool_offset_ring_points_top = PackedVector2Array()
-		tool_offset_ring_points_bottom = PackedVector2Array()
+		
+		if offsetted.size() == polygon.size():
+			tool_offset_ring_points_top = offsetted
+			tool_offset_ring_points_bottom = offsetted
 	
 	build()
 
@@ -651,11 +661,13 @@ func _execute_tool_jitter() -> void:
 			_set_ring_target_points(use_top, jittered)
 	
 	else:
-		polygon = STUtilsPolygon.get_jittered_polygon(
+		var jittered: PackedVector2Array = STUtilsPolygon.get_jittered_polygon(
 			polygon, tool_jitter_min, tool_jitter_max, tool_jitter_seed
 			)
-		tool_offset_ring_points_top = PackedVector2Array()
-		tool_offset_ring_points_bottom = PackedVector2Array()
+		
+		if jittered.size() == polygon.size():
+			tool_offset_ring_points_top = jittered
+			tool_offset_ring_points_bottom = jittered
 	
 	build()
 
