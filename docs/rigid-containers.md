@@ -98,6 +98,11 @@ instead (it manages its own pivot and, if it is itself an
 `STRigidContainer`, its own body), so its output is never pulled into the
 harvest.
 
+Harvesting is idempotent: any `CollisionShape3D` already sitting directly on
+the shared body from a previous build is removed before the walk above runs,
+so calling `build()` any number of times (e.g. the editor "Build" button)
+never accumulates duplicate, overlapping collision shapes.
+
 `get_collision()` on a harvested child therefore returns `null` after a build:
 its `StaticBody3D` no longer exists. Use `STRigidContainer.get_body()` to
 reach the shared `RigidBody3D` and its `CollisionShape3D` children directly

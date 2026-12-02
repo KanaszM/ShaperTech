@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- Fixed `STRigidContainer` accumulating duplicate, overlapping
+  `CollisionShape3D` nodes directly on its generated `RigidBody3D` across
+  repeated `build()` calls (e.g. pressing the editor "Build" tool button more
+  than once), which caused the body to jitter/oscillate even at rest on a
+  flat surface. `_harvest_collision_shapes()` now clears any previously
+  harvested shapes before re-harvesting, making it safe to call `build()` any
+  number of times. See [Rigid containers](rigid-containers.md).
 - Fixed `STRigidContainer` objects passing through other statically built
   geometry (with a `solve_static: Collisions between two concave shapes are
   not supported` warning): any shaper nested under an `STRigidContainer` now

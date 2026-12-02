@@ -86,6 +86,11 @@ func _update_body_properties() -> void:
 
 
 func _harvest_collision_shapes() -> void:
+	for child: Node in _body.get_children():
+		if child is CollisionShape3D:
+			_body.remove_child(child)
+			child.queue_free()
+	
 	var static_bodies: Array[StaticBody3D] = []
 	
 	_collect_static_bodies(_body, static_bodies)
