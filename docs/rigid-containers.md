@@ -35,9 +35,15 @@ moving the `STRigidContainer` node itself after that has no further effect.
 
 | Group | Fields |
 | --- | --- |
-| `Geometry` | `geometry_distance`, `geometry_position_offset: Vector3`, `geometry_scale` — same meaning as every shaper Data resource, used only when seeding the body's starting position |
+| `Geometry` | `geometry_position_offset: Vector3`, `geometry_scale` — same meaning as every shaper Data resource, used only when seeding the body's starting position |
 | `Body` | `mass`, `gravity_scale`, `linear_damp`, `angular_damp`, `physics_material_override`, `freeze`, `lock_rotation`, `continuous_cd`, `can_sleep`, `contact_monitor`, `max_contacts_reported` — applied straight onto the generated `RigidBody3D` on every build |
-| `Collision` | `collision_layer`, `collision_mask` — applied straight onto the generated `RigidBody3D` on every build |
+| `Collision` | `collision_layer`, `collision_mask`, `collision_convex_max_hulls` — applied straight onto the generated `RigidBody3D` (and its descendants' generated collision, see below) on every build |
+
+There is no `geometry_distance` field: unlike the ordinary per-shaper Data
+resources, `STRigidContainerData` only needs one non-propagating vertical
+seed knob, which `geometry_position_offset.y` already covers. Use the
+container's own `height_offset` for a vertical offset that should also
+cascade to every descendant shaper.
 
 Unlike `STFloorData`/`STTriggerData`, there is no `geometry_rotation` field:
 the container's own built-in `Node2D.rotation` already serves that role when
@@ -54,7 +60,7 @@ origin = global_position + Vector2(
     )
 body.position = Vector3(
     origin.x / data.geometry_scale,
-    data.geometry_distance + data.geometry_position_offset.y
+    data.geometry_position_offset.y
         + height_offset + sum(ancestor STContainer/STRigidContainer height_offset),
     origin.y / data.geometry_scale,
     )
@@ -96,6 +102,30 @@ harvest.
 its `StaticBody3D` no longer exists. Use `STRigidContainer.get_body()` to
 reach the shared `RigidBody3D` and its `CollisionShape3D` children directly
 instead.
+
+## Convex collision for nested shapers
+
+Ordinary shapers build their collision as a single `ConcavePolygonShape3D`
+(trimesh), which is correct for static-vs-static level geometry but cannot
+resolve contact response against another concave shape at all — Godot's
+physics engine does not support concave-vs-concave collision. Since a
+harvested shape ends up on a moving `RigidBody3D`, leaving it concave caused
+the body to silently pass through other, statically built concave geometry
+(reported as `solve_static: Collisions between two concave shapes are not
+supported`).
+
+To fix this, any shaper whose nearest ancestor is an `STRigidContainer`
+automatically builds its collision via `MeshInstance3D
+.create_multiple_convex_collisions()` instead, decomposing the mesh into up
+to `data.collision_convex_max_hulls` convex pieces (default `8`) rather than
+one single enclosing hull — this keeps concave shapes (L-shaped floors,
+walls with cut-outs, etc.) reasonably well approximated instead of
+over-filled. Shapers with no `STRigidContainer` ancestor are unaffected and
+keep using the trimesh path exactly as before. `collision_layer`/
+`collision_mask` continue to apply the same way in both cases, and the
+harvesting step above needs no special handling either way, since it already
+walks and reparents however many `CollisionShape3D` children exist under
+each generated `StaticBody3D`.
 
 ## Runtime transparency
 

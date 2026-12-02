@@ -50,14 +50,31 @@ static func update_collision(
 		if not enabled or origin.mesh == null or origin.mesh.get_surface_count() == 0:
 			return
 		
-		var collision_body: StaticBody3D = StaticBody3D.new()
-		var collision_shape: CollisionShape3D = CollisionShape3D.new()
+		var shaper: Node2D = (origin as STMesh).shaper if origin is STMesh else null
+		var convex_max_hulls: int = (
+			STUtilsHierarchy.get_rigid_container_convex_max_hulls(shaper) if shaper != null else 0
+			)
 		
-		collision_body.collision_layer = layer_value
-		collision_body.collision_mask = mask_value
-		collision_shape.shape = origin.mesh.create_trimesh_shape()
-		collision_body.add_child(collision_shape)
-		add_generated_collision_node(collision_body, origin)
+		if convex_max_hulls > 0:
+			var decomposition_settings: MeshConvexDecompositionSettings = (
+				MeshConvexDecompositionSettings.new()
+				)
+			
+			decomposition_settings.max_convex_hulls = convex_max_hulls
+			origin.create_multiple_convex_collisions(decomposition_settings)
+		
+		else:
+			var collision_body: StaticBody3D = StaticBody3D.new()
+			var collision_shape: CollisionShape3D = CollisionShape3D.new()
+			
+			collision_shape.shape = origin.mesh.create_trimesh_shape()
+			collision_body.add_child(collision_shape)
+			add_generated_collision_node(collision_body, origin)
+		
+		for child: Node in origin.get_children():
+			if child is StaticBody3D:
+				(child as StaticBody3D).collision_layer = layer_value
+				(child as StaticBody3D).collision_mask = mask_value
 
 
 static func add_generated_collision_node(collision_body: StaticBody3D, parent: Node) -> void:

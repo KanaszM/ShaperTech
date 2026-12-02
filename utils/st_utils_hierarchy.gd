@@ -62,6 +62,18 @@ static func get_container_rotation(origin: Node) -> float:
 	return rotation_value
 
 
+static func get_rigid_container_convex_max_hulls(origin: Node) -> int:
+	var ancestor: Node = origin.get_parent()
+	
+	while ancestor != null:
+		if ancestor is STRigidContainer:
+			return (ancestor as STRigidContainer).data.collision_convex_max_hulls
+		
+		ancestor = ancestor.get_parent()
+	
+	return 0
+
+
 static func get_node2d_ancestor(origin: Node) -> Node2D:
 	var ancestor: Node = origin.get_parent()
 	

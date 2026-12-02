@@ -63,7 +63,7 @@ func _seed_body_transform() -> void:
 	
 	_body.position = Vector3(
 		origin.x / data.geometry_scale,
-		data.geometry_distance + data.geometry_position_offset.y + total_height_offset,
+		data.geometry_position_offset.y + total_height_offset,
 		origin.y / data.geometry_scale,
 		)
 	_body.rotation.y = -(rotation + STUtilsHierarchy.get_container_rotation(self))

@@ -8,7 +8,6 @@ const NAME: String = "STRigidContainerData"
 
 #region Exports
 @export_group("Geometry", "geometry_")
-@export_range(-100.0, 100.0, 0.001, "or_greater", "or_less") var geometry_distance: float
 @export var geometry_position_offset: Vector3
 @export_range(
 	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
@@ -31,6 +30,7 @@ const NAME: String = "STRigidContainerData"
 @export_group("Collision", "collision_")
 @export_flags_3d_physics var collision_layer: int = ShaperTech.DEFAULT_COLLISION_LAYER
 @export_flags_3d_physics var collision_mask: int = ShaperTech.DEFAULT_COLLISION_MASK
+@export_range(1, 64, 1, "or_greater") var collision_convex_max_hulls: int = 8
 #endregion
 
 #region Private Methods

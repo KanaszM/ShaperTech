@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- Fixed `STRigidContainer` objects passing through other statically built
+  geometry (with a `solve_static: Collisions between two concave shapes are
+  not supported` warning): any shaper nested under an `STRigidContainer` now
+  builds its collision via `MeshInstance3D.create_multiple_convex_collisions()`
+  (convex decomposition, up to a new `STRigidContainerData
+  .collision_convex_max_hulls` field, default `8`) instead of a single
+  concave trimesh shape, since Godot's physics cannot resolve collision
+  between two concave shapes. Shapers outside an `STRigidContainer` are
+  unaffected. Also removed `STRigidContainerData.geometry_distance`, which
+  was redundant with `geometry_position_offset.y` (both only ever affected
+  the generated body's own seed height, never propagating to descendants);
+  use `geometry_position_offset.y` instead. See
+  [Rigid containers](rigid-containers.md).
 - Added `STRigidContainer`, a new `Node2D`-based sibling to `STContainer` that
   recursively builds its descendant shapers onto a single generated,
   physics-simulated `RigidBody3D` (`STRigidBody3D`), forcing their pivot and
