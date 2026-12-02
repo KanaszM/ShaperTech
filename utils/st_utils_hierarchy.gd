@@ -22,6 +22,9 @@ static func get_container_height_offset(origin: Node) -> float:
 		if ancestor is STContainer:
 			height_offset += (ancestor as STContainer).height_offset
 		
+		elif ancestor is STRigidContainer:
+			height_offset += (ancestor as STRigidContainer).height_offset
+		
 		ancestor = ancestor.get_parent()
 	
 	return height_offset
@@ -35,6 +38,9 @@ static func get_container_modulate(origin: Node) -> Color:
 		if ancestor is STContainer:
 			modulate *= (ancestor as STContainer).modulate
 		
+		elif ancestor is STRigidContainer:
+			modulate *= (ancestor as STRigidContainer).modulate
+		
 		ancestor = ancestor.get_parent()
 	
 	return modulate
@@ -47,6 +53,9 @@ static func get_container_rotation(origin: Node) -> float:
 	while ancestor != null:
 		if ancestor is STContainer:
 			rotation_value += (ancestor as STContainer).rotation
+		
+		elif ancestor is STRigidContainer:
+			rotation_value += (ancestor as STRigidContainer).rotation
 		
 		ancestor = ancestor.get_parent()
 	

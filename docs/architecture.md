@@ -17,6 +17,7 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STUtilsPolygon` | Implicit `RefCounted` | Static polygon math helpers |
 | `STUtilsPresets` | Implicit `RefCounted` | Static preset shape point generators |
 | `STContainer` | `Node2D` | Recursive build dispatch, startup ownership, and position/modulate cascading |
+| `STRigidContainer` | `Node2D` | Recursive build dispatch onto a generated, physics-simulated `RigidBody3D` pivot, with collision-shape harvesting |
 | `STMarker` | `Node2D` | Live 2D-to-3D transform conversion for positioning external 3D nodes |
 | `STAnchor3D` | `Node3D` | Syncs its own transform and visibility to its nearest 2D ancestry, so manually-placed 3D children follow along |
 | `STPolygon` | `Polygon2D` | Extruded polygon generation and polygon-editing tools |
@@ -29,6 +30,7 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
 | `STTerrainData` | `Resource` | Terrain starting height, height scale, grid resolution, and collision settings |
+| `STRigidContainerData` | `Resource` | One-time position seed, `RigidBody3D` tunables, and collision layer/mask |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
@@ -36,6 +38,7 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STTerrainMaterials` | `Resource` | Top-only settings; no Bottom or Override group |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
 | `STPivot3D` | `Node3D` | Generated, animation-safe transform handle inserted between a shaper's output and its parent |
+| `STRigidBody3D` | `RigidBody3D` | Generated, physics-simulated pivot with stored `shaper: Node2D` association |
 
 The shapers are independent concrete classes, not subclasses of a common custom
 shaper base. Shared static logic lives in the `utils/` helper classes (see
@@ -101,7 +104,7 @@ class directly (for example `STUtilsMaterials.get_uv(...)`,
 | Class | File | Methods |
 | --- | --- | --- |
 | `STUtilsHierarchy` | `utils/st_utils_hierarchy.gd` | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_container_rotation`, `get_parent_origin`, `get_node2d_ancestor` |
-| `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_collision`, `get_collision`, `get_collision_shape` |
+| `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_rigid_body_node`, `update_collision`, `get_collision`, `get_collision_shape`, `build_children` |
 | `STUtilsMaterials` | `utils/st_utils_materials.gd` | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces`, `get_uv`, `get_rotated_uv`, `rotate_uv` |
 | `STUtilsMesh` | `utils/st_utils_mesh.gd` | `add_triangle`, `add_quad`, `finish_surface` |
 | `STUtilsPolygon` | `utils/st_utils_polygon.gd` | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon`, `get_merged_polygon`, `get_clipped_polygon` |
@@ -132,6 +135,12 @@ the pre-pivot behavior. `STContainer` can cascade one `pivot_shared_node` to the
 direct pivot-eligible children it builds, so a multi-shaper assembly (for
 example a door built from a frame, slab, and handle) can share a single
 animatable pivot.
+
+[`STRigidContainer`](rigid-containers.md) always forces its generated
+`STRigidBody3D` as the shared pivot onto the direct pivot-eligible children it
+builds, overriding their own `pivot_enabled`/`pivot_external` settings, then
+harvests their generated `StaticBody3D` collision onto that same body so the
+whole assembly becomes one rigid physics object.
 
 ## Resource and lifecycle boundaries
 

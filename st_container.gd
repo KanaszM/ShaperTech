@@ -17,7 +17,7 @@ const NAME: String = "STContainer"
 
 #region Public Methods
 func build() -> void:
-	_build_children(self)
+	STUtilsNodes.build_children(self, pivot_shared_node)
 	
 	if not Engine.is_editor_hint():
 		modulate = Color.TRANSPARENT
@@ -27,57 +27,6 @@ func build() -> void:
 func _ready() -> void:
 	if build_on_ready:
 		build()
-
-
-func _build_children(origin: Node) -> void:
-	for child: Node in origin.get_children():
-		if child is STContainer:
-			(child as STContainer).build()
-			continue
-		
-		if child is STPolygon:
-			if pivot_shared_node != null:
-				(child as STPolygon).pivot_external = pivot_shared_node
-			
-			(child as STPolygon).build()
-		
-		elif child is STSlope:
-			if pivot_shared_node != null:
-				(child as STSlope).pivot_external = pivot_shared_node
-			
-			(child as STSlope).build()
-		
-		elif child is STWall:
-			if pivot_shared_node != null:
-				(child as STWall).pivot_external = pivot_shared_node
-			
-			(child as STWall).build()
-		
-		elif child is STFloor:
-			if pivot_shared_node != null:
-				(child as STFloor).pivot_external = pivot_shared_node
-			
-			(child as STFloor).build()
-		
-		elif child is STAnchor3D:
-			(child as STAnchor3D).build()
-		
-		elif child is STMarker:
-			(child as STMarker).build()
-		
-		elif child is STTrigger:
-			if pivot_shared_node != null:
-				(child as STTrigger).pivot_external = pivot_shared_node
-			
-			(child as STTrigger).build()
-		
-		elif child is STTerrain:
-			if pivot_shared_node != null:
-				(child as STTerrain).pivot_external = pivot_shared_node
-			
-			(child as STTerrain).build()
-		
-		_build_children(child)
 
 
 func _to_string() -> String:

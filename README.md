@@ -13,6 +13,7 @@ and at runtime.
 | `STSlope` | Exactly two line points | A ramp with width, curves, and adjustable low corners |
 | `STWall` | A line with two or more points | A zero-thickness wall with front and back faces |
 | `STContainer` | A hierarchy of shapers | A recursively built group with additive height offsets |
+| `STRigidContainer` | A hierarchy of shapers | A recursively built, physics-simulated `RigidBody3D` with harvested collision |
 | `STMarker` | A single point, with rotation and height | A live `Transform3D` for positioning a 3D node |
 | `STAnchor3D` | A `Node3D` holding manually-placed 3D nodes | Repositions itself to match its 2D ancestry, so its children follow along |
 
@@ -41,6 +42,7 @@ Use an `STContainer` to build several shapers together.
 | [Terrain](docs/terrain.md) | Heightmap grids from a noise or image texture |
 | [Materials and UVs](docs/materials-and-uvs.md) | Surface groups, overrides, tiling, direction, and winding |
 | [Containers](docs/containers.md) | Recursive builds, startup precedence, and height offsets |
+| [Rigid containers](docs/rigid-containers.md) | Recursive builds onto a shared `RigidBody3D`, position seeding, and collision harvesting |
 | [Markers](docs/markers.md) | Converting a 2D marker's position, rotation, and height into a 3D transform |
 | [Anchors 3D](docs/anchors-3d.md) | Keeping manually-placed 3D nodes in sync with a 2D container |
 | [Scripting](docs/scripting.md) | Runtime construction, resource sharing, and public methods |

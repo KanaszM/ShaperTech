@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- Added `STRigidContainer`, a new `Node2D`-based sibling to `STContainer` that
+  recursively builds its descendant shapers onto a single generated,
+  physics-simulated `RigidBody3D` (`STRigidBody3D`), forcing their pivot and
+  harvesting their generated `StaticBody3D` collision onto that shared body.
+  Added its `STRigidContainerData` resource (one-time position/rotation seed,
+  `RigidBody3D` tunables, collision layer/mask) and a new `get_body()` getter.
+  `STContainer`'s former private `_build_children()` is now the shared static
+  `STUtilsNodes.build_children()`, used by both container classes. See
+  [Rigid containers](rigid-containers.md).
 - Added elevation-based texture blending to `STTerrain`: a new "Top Blend"
   group on `STTerrainMaterials` (`top_blend_enabled`, `top_blend_layers`,
   `top_blend_smoothness`) and a new `STTerrainBlendLayer` resource (`texture`,

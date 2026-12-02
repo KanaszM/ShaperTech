@@ -159,4 +159,76 @@ static func update_area_shape(
 		convex_shape.points = hull_points
 		collision_shape.shape = convex_shape
 		add_generated_node(collision_shape, area)
+
+
+static func update_rigid_body_node(
+	origin: Node2D, parent: Node, body: STRigidBody3D
+	) -> STRigidBody3D:
+		if not is_instance_valid(body):
+			for child: Node in parent.get_children():
+				if child is STRigidBody3D and (child as STRigidBody3D).shaper == origin:
+					body = child as STRigidBody3D
+					break
+		
+		if not is_instance_valid(body):
+			body = STRigidBody3D.new()
+			body.shaper = origin
+			add_generated_node(body, parent)
+		
+		return body
+
+
+static func build_children(origin: Node, pivot_node: Node3D) -> void:
+	for child: Node in origin.get_children():
+		if child is STContainer:
+			(child as STContainer).build()
+			continue
+		
+		if child is STRigidContainer:
+			(child as STRigidContainer).build()
+			continue
+		
+		if child is STPolygon:
+			if pivot_node != null:
+				(child as STPolygon).pivot_external = pivot_node
+			
+			(child as STPolygon).build()
+		
+		elif child is STSlope:
+			if pivot_node != null:
+				(child as STSlope).pivot_external = pivot_node
+			
+			(child as STSlope).build()
+		
+		elif child is STWall:
+			if pivot_node != null:
+				(child as STWall).pivot_external = pivot_node
+			
+			(child as STWall).build()
+		
+		elif child is STFloor:
+			if pivot_node != null:
+				(child as STFloor).pivot_external = pivot_node
+			
+			(child as STFloor).build()
+		
+		elif child is STAnchor3D:
+			(child as STAnchor3D).build()
+		
+		elif child is STMarker:
+			(child as STMarker).build()
+		
+		elif child is STTrigger:
+			if pivot_node != null:
+				(child as STTrigger).pivot_external = pivot_node
+			
+			(child as STTrigger).build()
+		
+		elif child is STTerrain:
+			if pivot_node != null:
+				(child as STTerrain).pivot_external = pivot_node
+			
+			(child as STTerrain).build()
+		
+		build_children(child, pivot_node)
 #endregion
