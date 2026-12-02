@@ -1,6 +1,10 @@
 @tool
 class_name STUtilsMaterials extends RefCounted
 
+#region Private Static Variables
+static var _blend_fallback_texture: ImageTexture
+#endregion
+
 #region Static Methods
 static func get_material(type: ShaperTech.MaterialType, material: Material) -> Material:
 	match type:
@@ -108,4 +112,14 @@ static func get_rotated_uv(
 
 static func rotate_uv(uv_coord: Vector2, angle_degrees: float) -> Vector2:
 	return uv_coord.rotated(deg_to_rad(angle_degrees))
+
+
+static func get_blend_fallback_texture() -> ImageTexture:
+	if not is_instance_valid(_blend_fallback_texture):
+		var image: Image = Image.create(1, 1, false, Image.FORMAT_RGB8)
+		
+		image.fill(Color.WHITE)
+		_blend_fallback_texture = ImageTexture.create_from_image(image)
+	
+	return _blend_fallback_texture
 #endregion

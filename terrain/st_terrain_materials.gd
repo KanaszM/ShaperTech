@@ -16,6 +16,11 @@ const NAME: String = "STTerrainMaterials"
 @export var top_texture_direction: Vector2 = Vector2.RIGHT
 @export_range(-360.0, 360.0, 1.0, "degrees") var top_rotation: float
 @export var top_modulate: Color = Color.WHITE
+
+@export_group("Top Blend", "top_blend_")
+@export var top_blend_enabled: bool
+@export var top_blend_layers: Array[STTerrainBlendLayer]
+@export_range(0.001, 1.0, 0.001, "or_greater") var top_blend_smoothness: float = 0.15
 #endregion
 
 #region Public Methods (Top)
@@ -45,6 +50,18 @@ func get_top_texture_direction() -> Vector2:
 
 func get_top_modulate() -> Color:
 	return top_modulate
+
+
+func is_top_blend_enabled() -> bool:
+	return top_blend_enabled and not top_blend_layers.is_empty()
+
+
+func get_top_blend_layers() -> Array[STTerrainBlendLayer]:
+	return top_blend_layers
+
+
+func get_top_blend_smoothness() -> float:
+	return top_blend_smoothness
 #endregion
 
 #region Private Methods

@@ -69,6 +69,41 @@ there is no Bottom or Override group to configure. See
 [Materials and UVs](materials-and-uvs.md) for the shared tiling/direction/
 rotation/winding controls this group still exposes.
 
+## Elevation texture blending
+
+The Top Blend group (`top_blend_enabled`, `top_blend_layers`,
+`top_blend_smoothness`) lets the terrain surface smoothly transition between
+several textures based on each vertex's normalized elevation sample, instead
+of a single flat `top_material`. This is useful for a water/sand/grass/rock/
+snow-style gradient driven directly by the same noise or image data used to
+build the grid.
+
+Each entry in `top_blend_layers` is an `STTerrainBlendLayer` resource:
+
+| Property | Meaning |
+| --- | --- |
+| `texture` | The layer's albedo texture |
+| `height_threshold` | Normalized elevation (`0.0..1.0`, before `geometry_height_scale`/`geometry_starting_height`) where this layer is fully opaque |
+| `tile_scale` | Extra per-layer UV tiling multiplier, applied on top of the Top group's own tile/direction/rotation settings |
+
+Blending is enabled only when `top_blend_enabled` is `true` **and**
+`top_blend_layers` is non-empty (`STTerrainMaterials.is_top_blend_enabled()`);
+otherwise the terrain falls back to the single `top_material` exactly as
+before. Up to `ShaperTech.MAX_TERRAIN_BLEND_LAYERS` (8) layers are supported;
+assigning more logs a warning and ignores the extras rather than failing the
+build. At each vertex, every layer's weight falls off with `smoothstep` as the
+elevation sample moves away from that layer's `height_threshold`, scaled by
+`top_blend_smoothness`; the weights are normalized so they sum to `1.0`
+(nearest layer wins outright if every weight would otherwise be ~`0`), then
+the layer textures are sampled and combined using those weights. `top_modulate`
+(and any ancestor container modulate) still multiplies the final blended
+color, same as the flat-material path.
+
+This first pass is intentionally scoped to albedo-only blending with a single
+shared `top_blend_smoothness` for every layer — not per-layer smoothness —
+since combining arbitrary full material/shader pipelines (normal maps,
+roughness, etc.) generically isn't practical with one shared shader pass.
+
 ## Tools and building
 
 STTerrain has no Expand/Shrink, Flip, or preset tools: the texture is the only

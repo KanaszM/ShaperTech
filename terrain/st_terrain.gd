@@ -4,6 +4,9 @@ class_name STTerrain extends Sprite2D
 
 #region Constants
 const NAME: String = "STTerrain"
+const BLEND_SHADER_PATH: String = (
+	"res://modules/ShaperTech/resources/shaders/st_terrain_blend.gdshader"
+	)
 #endregion
 
 #region Exports
@@ -30,6 +33,7 @@ var _mesh: STMesh
 var _pivot: STPivot3D
 var _array_mesh: ArrayMesh
 var _surface_tool: SurfaceTool
+var _blend_material: ShaderMaterial
 
 var _local_rect: Rect2
 var _local_transform: Transform2D
@@ -37,6 +41,7 @@ var _noise: Noise
 var _image: Image
 
 var _grid_points: PackedVector3Array
+var _grid_elevations: PackedFloat32Array
 #endregion
 
 #region Public Methods
@@ -51,6 +56,7 @@ func build() -> void:
 	_image = null
 	
 	_grid_points.clear()
+	_grid_elevations.clear()
 	#endregion
 	
 	#region Updates
@@ -173,9 +179,11 @@ func _update_geometry() -> void:
 				(_parent_origin + xz_offset + _local_transform * local_point)
 				/ data.geometry_scale
 				)
-			var height: float = base_height + _sample_elevation(u, v) * data.geometry_height_scale
+			var elevation_ratio: float = _sample_elevation(u, v)
+			var height: float = base_height + elevation_ratio * data.geometry_height_scale
 			
 			_grid_points.append(Vector3(point_xz.x, height, point_xz.y))
+			_grid_elevations.append(elevation_ratio)
 	
 	_array_mesh = ArrayMesh.new()
 	_surface_tool = SurfaceTool.new()
@@ -208,7 +216,8 @@ func _update_top() -> void:
 	if _grid_points.is_empty() or _surface_tool == null:
 		return
 	
-	var top_material: Material = materials.get_top_material()
+	var is_blend: bool = materials.is_top_blend_enabled()
+	var top_material: Material = _get_blend_material() if is_blend else materials.get_top_material()
 	
 	if top_material == null:
 		return
@@ -240,10 +249,15 @@ func _update_top() -> void:
 	
 	for j: int in data.grid_resolution_z:
 		for i: int in data.grid_resolution_x:
-			var v0: Vector3 = _grid_points[j * columns + i]
-			var v1: Vector3 = _grid_points[(j + 1) * columns + i]
-			var v2: Vector3 = _grid_points[(j + 1) * columns + i + 1]
-			var v3: Vector3 = _grid_points[j * columns + i + 1]
+			var i0: int = j * columns + i
+			var i1: int = (j + 1) * columns + i
+			var i2: int = (j + 1) * columns + i + 1
+			var i3: int = j * columns + i + 1
+			
+			var v0: Vector3 = _grid_points[i0]
+			var v1: Vector3 = _grid_points[i1]
+			var v2: Vector3 = _grid_points[i2]
+			var v3: Vector3 = _grid_points[i3]
 			
 			var uv0: Vector2 = STUtilsMaterials.get_rotated_uv(
 				Vector2(v0.x, v0.z), min_point, points_size.x, points_size.y,
@@ -263,10 +277,51 @@ func _update_top() -> void:
 				)
 			
 			STUtilsMesh.add_quad(
-				_surface_tool, uv0, v0, uv1, v1, uv2, v2, uv3, v3, is_reversed, top_modulate
+				_surface_tool, uv0, v0, uv1, v1, uv2, v2, uv3, v3, is_reversed, top_modulate,
+				Vector2(_grid_elevations[i0], 0.0),
+				Vector2(_grid_elevations[i1], 0.0),
+				Vector2(_grid_elevations[i2], 0.0),
+				Vector2(_grid_elevations[i3], 0.0),
 				)
 	
 	STUtilsMesh.finish_surface(_surface_tool, _array_mesh)
+
+
+func _get_blend_material() -> ShaderMaterial:
+	var layers: Array[STTerrainBlendLayer] = materials.get_top_blend_layers()
+	var layer_count: int = mini(layers.size(), ShaperTech.MAX_TERRAIN_BLEND_LAYERS)
+	
+	if layers.size() > ShaperTech.MAX_TERRAIN_BLEND_LAYERS:
+		push_warning(
+			ShaperTech.ERROR_TERRAIN_BLEND_LAYERS_EXCEEDED % [
+				NAME, ShaperTech.MAX_TERRAIN_BLEND_LAYERS
+				]
+			)
+	
+	if not is_instance_valid(_blend_material):
+		_blend_material = ShaderMaterial.new()
+		_blend_material.shader = load(BLEND_SHADER_PATH) as Shader
+	
+	var fallback_texture: ImageTexture = STUtilsMaterials.get_blend_fallback_texture()
+	var textures: Array = []
+	var thresholds: PackedFloat32Array = PackedFloat32Array()
+	var tile_scales: Array = []
+	
+	for index: int in ShaperTech.MAX_TERRAIN_BLEND_LAYERS:
+		var layer: STTerrainBlendLayer = layers[index] if index < layer_count else null
+		var layer_texture: Texture2D = layer.texture if layer != null else null
+		
+		textures.append(layer_texture if layer_texture != null else fallback_texture)
+		thresholds.append(layer.height_threshold if layer != null else 0.0)
+		tile_scales.append(layer.tile_scale if layer != null else Vector2.ONE)
+	
+	_blend_material.set_shader_parameter("st_blend_textures", textures)
+	_blend_material.set_shader_parameter("st_blend_thresholds", thresholds)
+	_blend_material.set_shader_parameter("st_blend_tile_scales", tile_scales)
+	_blend_material.set_shader_parameter("st_blend_layer_count", layer_count)
+	_blend_material.set_shader_parameter("st_blend_smoothness", materials.get_top_blend_smoothness())
+	
+	return _blend_material
 
 
 func _update_mesh() -> void:

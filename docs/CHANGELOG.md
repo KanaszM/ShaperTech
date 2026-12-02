@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- Added elevation-based texture blending to `STTerrain`: a new "Top Blend"
+  group on `STTerrainMaterials` (`top_blend_enabled`, `top_blend_layers`,
+  `top_blend_smoothness`) and a new `STTerrainBlendLayer` resource (`texture`,
+  `height_threshold`, `tile_scale`) let the terrain surface smoothly blend up
+  to `ShaperTech.MAX_TERRAIN_BLEND_LAYERS` (8) textures based on each vertex's
+  normalized elevation sample, via a new `st_terrain_blend.gdshader`. Falls
+  back to the existing single `top_material` path when disabled or empty.
+  `STUtilsMesh.add_triangle`/`add_quad` gained optional trailing `aux_uv0..
+  aux_uv3` parameters (backward compatible) to carry the elevation sample into
+  the mesh's UV2 channel for the shader to read. See
+  [Terrain](terrain.md#elevation-texture-blending).
 - Added `STTerrain`, a new `Sprite2D`-based shaper that builds a 3D heightmap
   grid from an assigned noise or image texture, plus its `STTerrainData`
   (starting height, height scale, grid resolution, collision) and
