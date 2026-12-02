@@ -4,35 +4,6 @@
 
 ## [Unreleased]
 
-- Fixed `STRigidContainer` accumulating duplicate, overlapping
-  `CollisionShape3D` nodes directly on its generated `RigidBody3D` across
-  repeated `build()` calls (e.g. pressing the editor "Build" tool button more
-  than once), which caused the body to jitter/oscillate even at rest on a
-  flat surface. `_harvest_collision_shapes()` now clears any previously
-  harvested shapes before re-harvesting, making it safe to call `build()` any
-  number of times. See [Rigid containers](rigid-containers.md).
-- Fixed `STRigidContainer` objects passing through other statically built
-  geometry (with a `solve_static: Collisions between two concave shapes are
-  not supported` warning): any shaper nested under an `STRigidContainer` now
-  builds its collision via `MeshInstance3D.create_multiple_convex_collisions()`
-  (convex decomposition, up to a new `STRigidContainerData
-  .collision_convex_max_hulls` field, default `8`) instead of a single
-  concave trimesh shape, since Godot's physics cannot resolve collision
-  between two concave shapes. Shapers outside an `STRigidContainer` are
-  unaffected. Also removed `STRigidContainerData.geometry_distance`, which
-  was redundant with `geometry_position_offset.y` (both only ever affected
-  the generated body's own seed height, never propagating to descendants);
-  use `geometry_position_offset.y` instead. See
-  [Rigid containers](rigid-containers.md).
-- Added `STRigidContainer`, a new `Node2D`-based sibling to `STContainer` that
-  recursively builds its descendant shapers onto a single generated,
-  physics-simulated `RigidBody3D` (`STRigidBody3D`), forcing their pivot and
-  harvesting their generated `StaticBody3D` collision onto that shared body.
-  Added its `STRigidContainerData` resource (one-time position/rotation seed,
-  `RigidBody3D` tunables, collision layer/mask) and a new `get_body()` getter.
-  `STContainer`'s former private `_build_children()` is now the shared static
-  `STUtilsNodes.build_children()`, used by both container classes. See
-  [Rigid containers](rigid-containers.md).
 - Added elevation-based texture blending to `STTerrain`: a new "Top Blend"
   group on `STTerrainMaterials` (`top_blend_enabled`, `top_blend_layers`,
   `top_blend_smoothness`) and a new `STTerrainBlendLayer` resource (`texture`,

@@ -50,26 +50,12 @@ static func update_collision(
 		if not enabled or origin.mesh == null or origin.mesh.get_surface_count() == 0:
 			return
 		
-		var shaper: Node2D = (origin as STMesh).shaper if origin is STMesh else null
-		var convex_max_hulls: int = (
-			STUtilsHierarchy.get_rigid_container_convex_max_hulls(shaper) if shaper != null else 0
-			)
+		var collision_body: StaticBody3D = StaticBody3D.new()
+		var collision_shape: CollisionShape3D = CollisionShape3D.new()
 		
-		if convex_max_hulls > 0:
-			var decomposition_settings: MeshConvexDecompositionSettings = (
-				MeshConvexDecompositionSettings.new()
-				)
-			
-			decomposition_settings.max_convex_hulls = convex_max_hulls
-			origin.create_multiple_convex_collisions(decomposition_settings)
-		
-		else:
-			var collision_body: StaticBody3D = StaticBody3D.new()
-			var collision_shape: CollisionShape3D = CollisionShape3D.new()
-			
-			collision_shape.shape = origin.mesh.create_trimesh_shape()
-			collision_body.add_child(collision_shape)
-			add_generated_collision_node(collision_body, origin)
+		collision_shape.shape = origin.mesh.create_trimesh_shape()
+		collision_body.add_child(collision_shape)
+		add_generated_collision_node(collision_body, origin)
 		
 		for child: Node in origin.get_children():
 			if child is StaticBody3D:
@@ -178,31 +164,10 @@ static func update_area_shape(
 		add_generated_node(collision_shape, area)
 
 
-static func update_rigid_body_node(
-	origin: Node2D, parent: Node, body: STRigidBody3D
-	) -> STRigidBody3D:
-		if not is_instance_valid(body):
-			for child: Node in parent.get_children():
-				if child is STRigidBody3D and (child as STRigidBody3D).shaper == origin:
-					body = child as STRigidBody3D
-					break
-		
-		if not is_instance_valid(body):
-			body = STRigidBody3D.new()
-			body.shaper = origin
-			add_generated_node(body, parent)
-		
-		return body
-
-
 static func build_children(origin: Node, pivot_node: Node3D) -> void:
 	for child: Node in origin.get_children():
 		if child is STContainer:
 			(child as STContainer).build()
-			continue
-		
-		if child is STRigidContainer:
-			(child as STRigidContainer).build()
 			continue
 		
 		if child is STPolygon:

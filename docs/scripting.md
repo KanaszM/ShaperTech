@@ -181,8 +181,6 @@ in the tree by the time `build()` returns; no waiting is required.
 | --- | --- | --- |
 | All four shapers | `build() -> void` | Recreates current output; does not return a mesh |
 | `STContainer` | `build() -> void` | Builds its descendants recursively |
-| `STRigidContainer` | `build() -> void` | Builds its descendants recursively onto a shared, generated `RigidBody3D` |
-| `STRigidContainer` | `get_body() -> RigidBody3D` | The generated, physics-simulated body, or `null` before the first build |
 | All four shapers | `get_collision() -> StaticBody3D` | Currently generated collision body, or `null` if none exists |
 | All four shapers | `get_collision_shape() -> CollisionShape3D` | Currently generated collision shape, or `null` if none exists |
 | `STPolygon`, `STFloor` | `get_random_point() -> Vector2` | Local drawn point, sampled by polygon area; zero if unusable |
@@ -201,12 +199,6 @@ or by zeroing its `collision_layer`/`collision_mask`) without calling
 property.
 Returns `null` before the first build, or whenever `data.collision_enabled`
 (or its in-editor counterpart) was off during the last build.
-
-A shaper built under an `STRigidContainer` also returns `null` from
-`get_collision()` after a build: its `StaticBody3D` is harvested and freed, and
-its `CollisionShape3D` is moved onto the container's shared `RigidBody3D`
-instead. Use `STRigidContainer.get_body()` to reach it.
-[Rigid containers](rigid-containers.md) covers this in full.
 
 `STMarker` is not one of the four shapers and has no `build()` step:
 
