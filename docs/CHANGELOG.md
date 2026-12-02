@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+- Added `STCable`, a new `Line2D`-based shaper that sweeps a round tube along
+  a sagging centerline between exactly two points, with independent
+  per-point heights (`geometry_height_start`/`geometry_height_end`) rather
+  than a single shared height. Adds `STCableData` (distance, per-point
+  heights, sag, tube radius/sides/segments/caps, wind settings, collision —
+  disabled by default, unlike every other shaper) and `STCableMaterials`
+  (a single Cable group, no Bottom or Override group, matching
+  `STTerrainMaterials`). Optional wind sway (`geometry_wind_enabled`) is a
+  GPU vertex-shader animation (`st_cable_wind.gdshader`) driven by a
+  per-vertex sway weight baked into `UV2.x` at build time, not a per-frame
+  CPU rebuild. The tube's cross-section uses one fixed horizontal axis for
+  the whole span rather than a per-sample tangent frame, a deliberate
+  simplification documented as a trade-off. `STUtilsNodes.build_children()`
+  now also dispatches to and pivot-cascades into `STCable`. See
+  [Cable](cable.md).
 - Added elevation-based texture blending to `STTerrain`: a new "Top Blend"
   group on `STTerrainMaterials` (`top_blend_enabled`, `top_blend_layers`,
   `top_blend_smoothness`) and a new `STTerrainBlendLayer` resource (`texture`,

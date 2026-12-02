@@ -22,6 +22,7 @@ const MIN_DISTANCE_LENGTH: float = 0.001
 const MIN_POLYGON_POINTS: int = 3
 const MIN_WALL_POINTS: int = 2
 const SLOPE_POINT_COUNT: int = 2
+const CABLE_POINT_COUNT: int = 2
 const TRIANGLE_INDEX_COUNT: int = 3
 const MAX_PRESET_DETAIL: int = 128
 const MIN_CURVE_SEGMENTS: int = 1
@@ -30,9 +31,14 @@ const MAX_CORNER_RATIO: float = 1.0
 const MIN_GRID_RESOLUTION: int = 1
 const MAX_GRID_RESOLUTION: int = 256
 const MAX_TERRAIN_BLEND_LAYERS: int = 8
+const MIN_CABLE_SIDES: int = 3
+const MAX_CABLE_SIDES: int = 32
 
 const ERROR_GEOMETRY_SCALE_MUST_BE_POSITIVE: String = (
 	"%s geometry_scale must be greater than zero."
+	)
+const ERROR_CABLE_RADIUS_MUST_BE_POSITIVE: String = (
+	"%s geometry_tube_radius must be greater than zero."
 	)
 const ERROR_TERRAIN_TEXTURE_REQUIRED: String = "%s requires a texture to build terrain."
 const ERROR_TERRAIN_IMAGE_UNAVAILABLE: String = (

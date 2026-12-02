@@ -12,6 +12,7 @@ and at runtime.
 | `STFloor` | A closed polygon | A flat surface with separate top and bottom faces |
 | `STSlope` | Exactly two line points | A ramp with width, curves, and adjustable low corners |
 | `STWall` | A line with two or more points | A zero-thickness wall with front and back faces |
+| `STCable` | Exactly two line points | A sagging round tube between them, optionally swayed by wind |
 | `STContainer` | A hierarchy of shapers | A recursively built group with additive height offsets |
 | `STMarker` | A single point, with rotation and height | A live `Transform3D` for positioning a 3D node |
 | `STAnchor3D` | A `Node3D` holding manually-placed 3D nodes | Repositions itself to match its 2D ancestry, so its children follow along |
@@ -39,6 +40,7 @@ Use an `STContainer` to build several shapers together.
 | [Slope](docs/slope.md) | Ramp direction, curves, flipped geometry, and corner heights |
 | [Wall](docs/wall.md) | Polylines, two-sided surfaces, and skew |
 | [Terrain](docs/terrain.md) | Heightmap grids from a noise or image texture |
+| [Cable](docs/cable.md) | Sagging tube cross-sections, independent per-point heights, and wind sway |
 | [Materials and UVs](docs/materials-and-uvs.md) | Surface groups, overrides, tiling, direction, and winding |
 | [Containers](docs/containers.md) | Recursive builds, startup precedence, and height offsets |
 | [Markers](docs/markers.md) | Converting a 2D marker's position, rotation, and height into a 3D transform |

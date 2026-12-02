@@ -212,5 +212,11 @@ static func build_children(origin: Node, pivot_node: Node3D) -> void:
 			
 			(child as STTerrain).build()
 		
+		elif child is STCable:
+			if pivot_node != null:
+				(child as STCable).pivot_external = pivot_node
+			
+			(child as STCable).build()
+		
 		build_children(child, pivot_node)
 #endregion

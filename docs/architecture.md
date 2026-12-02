@@ -24,16 +24,19 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STSlope` | `Line2D` | Two-point profile/width generation and footprint preview |
 | `STWall` | `Line2D` | Polyline surface generation |
 | `STTerrain` | `Sprite2D` | Heightmap grid generation from a noise or image texture |
+| `STCable` | `Line2D` | Two-point sagging tube generation with optional GPU wind-sway shading |
 | `STPolygonData` | `Resource` | Polygon geometry and collision settings |
 | `STFloorData` | `Resource` | Floor geometry and collision settings |
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
 | `STTerrainData` | `Resource` | Terrain starting height, height scale, grid resolution, and collision settings |
+| `STCableData` | `Resource` | Cable geometry (independent per-point heights, sag), tube, wind, and collision settings (collision disabled by default) |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
 | `STWallMaterials` | `Resource` | Front, Back settings and override resolution |
 | `STTerrainMaterials` | `Resource` | Top-only settings; no Bottom or Override group |
+| `STCableMaterials` | `Resource` | Cable-only settings; no Bottom or Override group |
 | `STMesh` | `MeshInstance3D` | Generated mesh node with stored `shaper: Node2D` association |
 | `STPivot3D` | `Node3D` | Generated, animation-safe transform handle inserted between a shaper's output and its parent |
 
@@ -82,6 +85,10 @@ Wall builds each adjacent point pair independently.
 Terrain samples one elevation per grid vertex (directly from a `Noise`
 resource, or from a decompressed `Image`'s red channel) and emits one quad
 per grid cell, instead of triangulating a drawn outline.
+Cable samples its sagging centerline at even `t` steps between its two
+(independently heighted) endpoints, expands each sample into a tube ring, and
+optionally swaps in a `ShaderMaterial` that animates wind sway on the GPU
+every frame, instead of rebuilding geometry per frame.
 
 STUtilsMesh surface completion skips empty vertex arrays, generates normals and
 tangents, and commits to the target ArrayMesh. Its triangle helper omits
@@ -119,9 +126,9 @@ deleted.
 
 ## Animation pivots
 
-`STWall`, `STFloor`, `STPolygon`, `STSlope`, `STTrigger`, and `STTerrain` each
-expose an opt-in `Pivot` export group (`pivot_enabled`, `pivot_external`) and
-a `get_pivot()` getter.
+`STWall`, `STFloor`, `STPolygon`, `STSlope`, `STTrigger`, `STTerrain`, and
+`STCable` each expose an opt-in `Pivot` export group (`pivot_enabled`,
+`pivot_external`) and a `get_pivot()` getter.
 When `pivot_external` is assigned, generated output is parented under that node
 instead of the shaper's own resolved parent; otherwise, when `pivot_enabled` is
 `true`, a found-or-created `STPivot3D` serves the same role. A pivot's own
