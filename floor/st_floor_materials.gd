@@ -3,7 +3,7 @@
 class_name STFloorMaterials extends Resource
 
 #region Constants
-const NAME: String = "STFloorMaterials"
+const NAME: StringName = &"STFloorMaterials"
 #endregion
 
 #region Exports / Constants (Top)

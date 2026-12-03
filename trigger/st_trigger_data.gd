@@ -3,7 +3,9 @@
 class_name STTriggerData extends Resource
 
 #region Constants
-const NAME: String = "STTriggerData"
+const NAME: StringName = &"STTriggerData"
+
+const INDICATOR_COLOR: Color = Color("8eefda", 0.25)
 #endregion
 
 #region Exports
@@ -13,7 +15,9 @@ const NAME: String = "STTriggerData"
 @export_range(-360.0, 360.0, 1.0, "degrees") var geometry_rotation: float
 @export var geometry_position_offset: Vector3
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

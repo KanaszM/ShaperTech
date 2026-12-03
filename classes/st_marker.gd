@@ -3,7 +3,24 @@
 class_name STMarker extends Node2D
 
 #region Constants
-const NAME: String = "STMarker"
+const NAME: StringName = &"STMarker"
+
+const Z_INDEX: int = 1
+
+const DEFAULT_ARROW_LENGTH: float = 24.0
+const DEFAULT_HEIGHT_SCALE: float = 16.0
+
+const ORIGIN_DOT_RADIUS: float = 3.0
+const LINE_WIDTH: float = 1.5
+const LABEL_OFFSET: Vector2 = Vector2(4.0, 0.0)
+const HEIGHT_LABEL_FORMAT: String = "%.2f"
+
+const ARROW_HEAD_ANGLE: float = 0.5
+const ARROW_HEAD_LENGTH_RATIO: float = 0.25
+
+const COLOR_ORIGIN: Color = Color("8eefda")
+const COLOR_DIRECTION: Color = Color("8da5f3")
+const COLOR_HEIGHT: Color = Color("d4dcfc")
 #endregion
 
 #region Exports
@@ -15,9 +32,14 @@ const NAME: String = "STMarker"
 @export var parent_sync_position: bool = true
 
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Private Variables
@@ -26,11 +48,24 @@ var _indicator: MeshInstance3D
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STMarker]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Node2D", STMarker
+		) as Array[STMarker]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STMarker]:
+	return get_all_nodes().filter(
+		func(node: STMarker) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	if not _is_editor:
 		return
 	
 	_update_indicator()
+	queue_redraw()
 
 
 func get_transform_3d() -> Transform3D:
@@ -56,49 +91,51 @@ func get_rotation_3d() -> float:
 
 #region Private Methods
 func _ready() -> void:
+	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()
+	z_index = Z_INDEX
 
 
 func _draw() -> void:
 	if not _is_editor:
 		return
 	
-	var arrow_length: float = ShaperTech.DEFAULT_MARKER_ARROW_LENGTH
-	var arrow_tip: Vector2 = Vector2.RIGHT * arrow_length
+	var arrow_length: float = DEFAULT_ARROW_LENGTH
+	var arrow_tip: Vector2 = Vector2.UP * arrow_length
 	var arrow_head_a: Vector2 = arrow_tip + (
-		Vector2.LEFT.rotated(-ShaperTech.MARKER_ARROW_HEAD_ANGLE)
-		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		Vector2.DOWN.rotated(-ARROW_HEAD_ANGLE)
+		* (arrow_length * ARROW_HEAD_LENGTH_RATIO)
 		)
 	var arrow_head_b: Vector2 = arrow_tip + (
-		Vector2.LEFT.rotated(ShaperTech.MARKER_ARROW_HEAD_ANGLE)
-		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		Vector2.DOWN.rotated(ARROW_HEAD_ANGLE)
+		* (arrow_length * ARROW_HEAD_LENGTH_RATIO)
 		)
 	
-	draw_circle(Vector2.ZERO, ShaperTech.MARKER_ORIGIN_DOT_RADIUS, ShaperTech.MARKER_COLOR_ORIGIN)
+	draw_circle(Vector2.ZERO, ORIGIN_DOT_RADIUS, COLOR_ORIGIN)
 	draw_line(
-		Vector2.ZERO, arrow_tip, ShaperTech.MARKER_COLOR_DIRECTION, ShaperTech.MARKER_LINE_WIDTH
+		Vector2.ZERO, arrow_tip, COLOR_DIRECTION, LINE_WIDTH
 		)
 	draw_line(
-		arrow_tip, arrow_head_a, ShaperTech.MARKER_COLOR_DIRECTION, ShaperTech.MARKER_LINE_WIDTH
+		arrow_tip, arrow_head_a, COLOR_DIRECTION, LINE_WIDTH
 		)
 	draw_line(
-		arrow_tip, arrow_head_b, ShaperTech.MARKER_COLOR_DIRECTION, ShaperTech.MARKER_LINE_WIDTH
+		arrow_tip, arrow_head_b, COLOR_DIRECTION, LINE_WIDTH
 		)
 	
-	var height_tip_local: Vector2 = Vector2.UP * height * ShaperTech.DEFAULT_MARKER_HEIGHT_SCALE
+	var height_tip_local: Vector2 = Vector2.UP * height * DEFAULT_HEIGHT_SCALE
 	var height_tip: Vector2 = height_tip_local.rotated(-rotation)
 	
 	draw_line(
-		Vector2.ZERO, height_tip, ShaperTech.MARKER_COLOR_HEIGHT, ShaperTech.MARKER_LINE_WIDTH
+		Vector2.ZERO, height_tip, COLOR_HEIGHT, LINE_WIDTH
 		)
 	draw_string(
 		ThemeDB.fallback_font,
-		height_tip + ShaperTech.MARKER_LABEL_OFFSET,
-		ShaperTech.MARKER_HEIGHT_LABEL_FORMAT % height,
+		height_tip + LABEL_OFFSET,
+		HEIGHT_LABEL_FORMAT % height,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		ThemeDB.fallback_font_size,
-		ShaperTech.MARKER_COLOR_HEIGHT,
+		COLOR_HEIGHT,
 		)
 
 
@@ -119,28 +156,28 @@ func _update_indicator() -> void:
 func _get_indicator_mesh() -> ArrayMesh:
 	var array_mesh: ArrayMesh = ArrayMesh.new()
 	var surface_tool: SurfaceTool = SurfaceTool.new()
-	var arrow_length: float = ShaperTech.DEFAULT_MARKER_ARROW_LENGTH / geometry_scale
-	var origin_radius: float = ShaperTech.MARKER_ORIGIN_DOT_RADIUS / geometry_scale
+	var arrow_length: float = DEFAULT_ARROW_LENGTH / geometry_scale
+	var origin_radius: float = ORIGIN_DOT_RADIUS / geometry_scale
 	var arrow_tip: Vector3 = Vector3.RIGHT * arrow_length
 	var arrow_head_a: Vector3 = arrow_tip + (
-		Vector3.LEFT.rotated(Vector3.UP, -ShaperTech.MARKER_ARROW_HEAD_ANGLE)
-		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		Vector3.LEFT.rotated(Vector3.UP, -ARROW_HEAD_ANGLE)
+		* (arrow_length * ARROW_HEAD_LENGTH_RATIO)
 		)
 	var arrow_head_b: Vector3 = arrow_tip + (
-		Vector3.LEFT.rotated(Vector3.UP, ShaperTech.MARKER_ARROW_HEAD_ANGLE)
-		* (arrow_length * ShaperTech.MARKER_ARROW_HEAD_LENGTH_RATIO)
+		Vector3.LEFT.rotated(Vector3.UP, ARROW_HEAD_ANGLE)
+		* (arrow_length * ARROW_HEAD_LENGTH_RATIO)
 		)
 	
 	surface_tool.begin(Mesh.PRIMITIVE_LINES)
 	surface_tool.set_material(_get_indicator_material())
 	
-	surface_tool.set_color(ShaperTech.MARKER_COLOR_ORIGIN)
+	surface_tool.set_color(COLOR_ORIGIN)
 	surface_tool.add_vertex(Vector3.LEFT * origin_radius)
 	surface_tool.add_vertex(Vector3.RIGHT * origin_radius)
 	surface_tool.add_vertex(Vector3.FORWARD * origin_radius)
 	surface_tool.add_vertex(Vector3.BACK * origin_radius)
 	
-	surface_tool.set_color(ShaperTech.MARKER_COLOR_DIRECTION)
+	surface_tool.set_color(COLOR_DIRECTION)
 	surface_tool.add_vertex(Vector3.ZERO)
 	surface_tool.add_vertex(arrow_tip)
 	surface_tool.add_vertex(arrow_tip)
@@ -148,7 +185,7 @@ func _get_indicator_mesh() -> ArrayMesh:
 	surface_tool.add_vertex(arrow_tip)
 	surface_tool.add_vertex(arrow_head_b)
 	
-	surface_tool.set_color(ShaperTech.MARKER_COLOR_HEIGHT)
+	surface_tool.set_color(COLOR_HEIGHT)
 	surface_tool.add_vertex(Vector3.DOWN * height)
 	surface_tool.add_vertex(Vector3.ZERO)
 	

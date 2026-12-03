@@ -15,7 +15,7 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 	var areas: PackedFloat64Array
 	var total_area: float = 0.0
 	
-	for triangle_idx: int in range(0, indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
+	for triangle_idx: int in range(0, indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
 		total_area += get_triangle_area(
 			points[indices[triangle_idx]],
 			points[indices[triangle_idx + 1]],
@@ -27,7 +27,8 @@ static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
 		return Vector2.ZERO
 	
 	var triangle: int = (
-		mini(areas.bsearch(randf() * total_area), areas.size() - 1) * ShaperTech.TRIANGLE_INDEX_COUNT
+		mini(areas.bsearch(randf() * total_area), areas.size() - 1)
+		* ShaperTech.COUNT_TRIANGLE_INDEX
 		)
 	
 	return get_triangle_point(

@@ -3,10 +3,7 @@
 class_name STTerrain extends Sprite2D
 
 #region Constants
-const NAME: String = "STTerrain"
-const BLEND_SHADER_PATH: String = (
-	"res://modules/ShaperTech/resources/shaders/st_terrain_blend.gdshader"
-	)
+const NAME: StringName = &"STTerrain"
 #endregion
 
 #region Exports
@@ -21,6 +18,9 @@ const BLEND_SHADER_PATH: String = (
 @export_group("Pivot", "pivot_")
 @export var pivot_enabled: bool = false
 @export var pivot_external: Node3D
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Private Variables
@@ -45,6 +45,18 @@ var _grid_elevations: PackedFloat32Array
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STTerrain]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Sprite2D", STTerrain
+		) as Array[STTerrain]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STTerrain]:
+	return get_all_nodes().filter(
+		func(node: STTerrain) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	#region Reset
 	_array_mesh = null
@@ -93,6 +105,7 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
+	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 
@@ -114,7 +127,9 @@ func _update_parent() -> void:
 
 func _update_nodes() -> void:
 	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
-	_mesh = STUtilsNodes.update_mesh_node(self, get_pivot() if get_pivot() != null else _parent, _mesh)
+	_mesh = STUtilsNodes.update_mesh_node(
+		self, get_pivot() if get_pivot() != null else _parent, _mesh
+		)
 
 
 func _update_geometry() -> void:
@@ -127,13 +142,13 @@ func _update_geometry() -> void:
 		return
 	
 	if (
-		data.grid_resolution_x < ShaperTech.MIN_GRID_RESOLUTION
-		or data.grid_resolution_z < ShaperTech.MIN_GRID_RESOLUTION
+		data.grid_resolution_x < STTerrainData.BOUNDS_GRID_RESOLUTION.x
+		or data.grid_resolution_z < STTerrainData.BOUNDS_GRID_RESOLUTION.x
 		):
 			return
 	
 	var tex_size: Vector2 = region_rect.size if region_enabled else texture.get_size()
-	var top_left: Vector2 = (-tex_size * 0.5 if centered else Vector2.ZERO) + offset
+	var top_left: Vector2 = (-tex_size / 2.0 if centered else Vector2.ZERO) + offset
 	
 	_local_rect = Rect2(top_left, tex_size)
 	_local_transform = Transform2D(rotation, scale, skew, Vector2.ZERO)
@@ -200,7 +215,7 @@ func _sample_elevation(u: float, v: float) -> float:
 			region_origin.x + sample_u * tex_size.x, region_origin.y + sample_v * tex_size.y
 			)
 		
-		return clampf((raw + 1.0) * 0.5, 0.0, 1.0)
+		return clampf((raw + 1.0) / 2.0, 0.0, 1.0)
 	
 	var pixel_x: int = clampi(
 		int(region_origin.x + sample_u * (tex_size.x - 1.0)), 0, _image.get_width() - 1
@@ -229,7 +244,9 @@ func _update_top() -> void:
 	var top_modulate: Color = (
 		materials.get_top_modulate() * STUtilsHierarchy.get_container_modulate(self)
 		)
-	var is_reversed: bool = STUtilsMaterials.get_reverse_faces(materials.get_top_reverse_faces_mode())
+	var is_reversed: bool = STUtilsMaterials.get_reverse_faces(
+		materials.get_top_reverse_faces_mode()
+		)
 	var columns: int = data.grid_resolution_x + 1
 	var min_point: Vector2 = Vector2(_grid_points[0].x, _grid_points[0].z)
 	var max_point: Vector2 = min_point
@@ -260,24 +277,53 @@ func _update_top() -> void:
 			var v3: Vector3 = _grid_points[i3]
 			
 			var uv0: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(v0.x, v0.z), min_point, points_size.x, points_size.y,
-				top_tile_horizontal, top_tile_vertical, top_texture_direction, top_rotation
+				Vector2(v0.x, v0.z),
+				min_point,
+				points_size.x,
+				points_size.y,
+				top_tile_horizontal,
+				top_tile_vertical,
+				top_texture_direction,
+				top_rotation,
 				)
 			var uv1: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(v1.x, v1.z), min_point, points_size.x, points_size.y,
-				top_tile_horizontal, top_tile_vertical, top_texture_direction, top_rotation
+				Vector2(v1.x, v1.z),
+				min_point,
+				points_size.x,
+				points_size.y,
+				top_tile_horizontal,
+				top_tile_vertical,
+				top_texture_direction,
+				top_rotation,
 				)
 			var uv2: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(v2.x, v2.z), min_point, points_size.x, points_size.y,
-				top_tile_horizontal, top_tile_vertical, top_texture_direction, top_rotation
+				Vector2(v2.x, v2.z),
+				min_point,
+				points_size.x,
+				points_size.y,
+				top_tile_horizontal,
+				top_tile_vertical,
+				top_texture_direction,
+				top_rotation,
 				)
 			var uv3: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(v3.x, v3.z), min_point, points_size.x, points_size.y,
-				top_tile_horizontal, top_tile_vertical, top_texture_direction, top_rotation
+				Vector2(v3.x, v3.z),
+				min_point,
+				points_size.x,
+				points_size.y,
+				top_tile_horizontal,
+				top_tile_vertical, top_texture_direction,
+				top_rotation,
 				)
 			
 			STUtilsMesh.add_quad(
-				_surface_tool, uv0, v0, uv1, v1, uv2, v2, uv3, v3, is_reversed, top_modulate,
+				_surface_tool,
+				uv0, v0,
+				uv1, v1,
+				uv2, v2,
+				uv3, v3,
+				is_reversed,
+				top_modulate,
 				Vector2(_grid_elevations[i0], 0.0),
 				Vector2(_grid_elevations[i1], 0.0),
 				Vector2(_grid_elevations[i2], 0.0),
@@ -289,25 +335,23 @@ func _update_top() -> void:
 
 func _get_blend_material() -> ShaderMaterial:
 	var layers: Array[STTerrainBlendLayer] = materials.get_top_blend_layers()
-	var layer_count: int = mini(layers.size(), ShaperTech.MAX_TERRAIN_BLEND_LAYERS)
+	var layer_count: int = mini(layers.size(), STTerrainData.MAX_BLEND_LAYERS)
 	
-	if layers.size() > ShaperTech.MAX_TERRAIN_BLEND_LAYERS:
+	if layers.size() > STTerrainData.MAX_BLEND_LAYERS:
 		push_warning(
-			ShaperTech.ERROR_TERRAIN_BLEND_LAYERS_EXCEEDED % [
-				NAME, ShaperTech.MAX_TERRAIN_BLEND_LAYERS
-				]
+			ShaperTech.ERROR_TERRAIN_BLEND_LAYERS_EXCEEDED % [NAME, STTerrainData.MAX_BLEND_LAYERS]
 			)
 	
 	if not is_instance_valid(_blend_material):
 		_blend_material = ShaderMaterial.new()
-		_blend_material.shader = load(BLEND_SHADER_PATH) as Shader
+		_blend_material.shader = ShaperTech.SHADER_TERRAIN_BLEND
 	
 	var fallback_texture: ImageTexture = STUtilsMaterials.get_blend_fallback_texture()
 	var textures: Array = []
 	var thresholds: PackedFloat32Array = PackedFloat32Array()
 	var tile_scales: Array = []
 	
-	for index: int in ShaperTech.MAX_TERRAIN_BLEND_LAYERS:
+	for index: int in STTerrainData.MAX_BLEND_LAYERS:
 		var layer: STTerrainBlendLayer = layers[index] if index < layer_count else null
 		var layer_texture: Texture2D = layer.texture if layer != null else null
 		
@@ -315,11 +359,21 @@ func _get_blend_material() -> ShaderMaterial:
 		thresholds.append(layer.height_threshold if layer != null else 0.0)
 		tile_scales.append(layer.tile_scale if layer != null else Vector2.ONE)
 	
-	_blend_material.set_shader_parameter("st_blend_textures", textures)
-	_blend_material.set_shader_parameter("st_blend_thresholds", thresholds)
-	_blend_material.set_shader_parameter("st_blend_tile_scales", tile_scales)
-	_blend_material.set_shader_parameter("st_blend_layer_count", layer_count)
-	_blend_material.set_shader_parameter("st_blend_smoothness", materials.get_top_blend_smoothness())
+	_blend_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_TERRAIN_BLEND_TEXTURES, textures
+		)
+	_blend_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_TERRAIN_BLEND_THRESHOLDS, thresholds
+		)
+	_blend_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_TERRAIN_BLEND_TILE_SCALES, tile_scales
+		)
+	_blend_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_TERRAIN_BLEND_LAYER_COUNT, layer_count
+		)
+	_blend_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_TERRAIN_BLEND_SMOOTHNESS, materials.get_top_blend_smoothness()
+		)
 	
 	return _blend_material
 

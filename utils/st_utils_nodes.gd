@@ -2,6 +2,14 @@
 class_name STUtilsNodes extends RefCounted
 
 #region Static Methods
+static func get_tree() -> SceneTree:
+	return Engine.get_main_loop() as SceneTree
+
+
+static func get_nodes_in_group(group: StringName) -> Array[Node]:
+	return get_tree().get_nodes_in_group(group)
+
+
 static func add_generated_node(origin: Node, parent: Node) -> void:
 	if (
 		not is_instance_valid(origin) or not is_instance_valid(parent)
@@ -166,9 +174,30 @@ static func update_area_shape(
 
 static func build_children(origin: Node, pivot_node: Node3D) -> void:
 	for child: Node in origin.get_children():
-		if child is STContainer:
+		if child is STCable:
+			if pivot_node != null:
+				(child as STCable).pivot_external = pivot_node
+			
+			(child as STCable).build()
+		
+		elif child is STAnchor3D:
+			(child as STAnchor3D).build()
+		
+		elif child is STContainer:
 			(child as STContainer).build()
 			continue
+		
+		elif child is STMarker:
+			(child as STMarker).build()
+		
+		elif child is STPivot3D:
+			(child as STPivot3D).build()
+		
+		elif child is STFloor:
+			if pivot_node != null:
+				(child as STFloor).pivot_external = pivot_node
+			
+			(child as STFloor).build()
 		
 		if child is STPolygon:
 			if pivot_node != null:
@@ -182,23 +211,11 @@ static func build_children(origin: Node, pivot_node: Node3D) -> void:
 			
 			(child as STSlope).build()
 		
-		elif child is STWall:
+		elif child is STTerrain:
 			if pivot_node != null:
-				(child as STWall).pivot_external = pivot_node
+				(child as STTerrain).pivot_external = pivot_node
 			
-			(child as STWall).build()
-		
-		elif child is STFloor:
-			if pivot_node != null:
-				(child as STFloor).pivot_external = pivot_node
-			
-			(child as STFloor).build()
-		
-		elif child is STAnchor3D:
-			(child as STAnchor3D).build()
-		
-		elif child is STMarker:
-			(child as STMarker).build()
+			(child as STTerrain).build()
 		
 		elif child is STTrigger:
 			if pivot_node != null:
@@ -206,17 +223,11 @@ static func build_children(origin: Node, pivot_node: Node3D) -> void:
 			
 			(child as STTrigger).build()
 		
-		elif child is STTerrain:
+		elif child is STWall:
 			if pivot_node != null:
-				(child as STTerrain).pivot_external = pivot_node
+				(child as STWall).pivot_external = pivot_node
 			
-			(child as STTerrain).build()
-		
-		elif child is STCable:
-			if pivot_node != null:
-				(child as STCable).pivot_external = pivot_node
-			
-			(child as STCable).build()
+			(child as STWall).build()
 		
 		build_children(child, pivot_node)
 #endregion

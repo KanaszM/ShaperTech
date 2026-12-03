@@ -3,7 +3,7 @@
 class_name STFloorData extends Resource
 
 #region Constants
-const NAME: String = "STFloorData"
+const NAME: StringName = &"STFloorData"
 #endregion
 
 #region Exports
@@ -13,7 +13,9 @@ const NAME: String = "STFloorData"
 @export var geometry_position_offset: Vector3
 @export var geometry_sync_visibility: bool = true
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

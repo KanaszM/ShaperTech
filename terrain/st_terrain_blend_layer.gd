@@ -3,7 +3,7 @@
 class_name STTerrainBlendLayer extends Resource
 
 #region Constants
-const NAME: String = "STTerrainBlendLayer"
+const NAME: StringName = &"STTerrainBlendLayer"
 #endregion
 
 #region Exports

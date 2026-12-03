@@ -3,7 +3,7 @@
 class_name STMesh extends MeshInstance3D
 
 #region Constants
-const NAME: String = "STMesh"
+const NAME: StringName = &"STMesh"
 #endregion
 
 #region Exports

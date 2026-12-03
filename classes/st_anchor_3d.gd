@@ -3,18 +3,35 @@
 class_name STAnchor3D extends Node3D
 
 #region Constants
-const NAME: String = "STAnchor3D"
+const NAME: StringName = &"STAnchor3D"
 #endregion
 
 #region Exports
 @export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STAnchor3D]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Node3D", STAnchor3D
+		) as Array[STAnchor3D]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STAnchor3D]:
+	return get_all_nodes().filter(
+		func(node: STAnchor3D) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	var ancestor: Node2D = STUtilsHierarchy.get_node2d_ancestor(self)
 	
@@ -33,6 +50,10 @@ func build() -> void:
 #endregion
 
 #region Private Methods
+func _ready() -> void:
+	add_to_group(NAME)
+
+
 func _to_string() -> String:
 	return "%s(scale: %.2f)" % [NAME, geometry_scale]
 #endregion

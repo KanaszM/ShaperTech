@@ -3,7 +3,10 @@
 class_name STCableData extends Resource
 
 #region Constants
-const NAME: String = "STCableData"
+const NAME: StringName = &"STCableData"
+
+const POINT_COUNT: int = 2
+const BOUNDS_SIDES: Vector3i = Vector3i(3, 32, 1)
 #endregion
 
 #region Exports
@@ -16,14 +19,16 @@ const NAME: String = "STCableData"
 @export var geometry_position_offset: Vector3
 @export var geometry_sync_visibility: bool = true
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
 @export_subgroup("Tube", "geometry_tube_")
 @export_range(0.001, 10.0, 0.001, "or_greater") var geometry_tube_radius: float = 0.05
 @export_range(
-	ShaperTech.MIN_CABLE_SIDES, ShaperTech.MAX_CABLE_SIDES, 1, "or_greater"
+	BOUNDS_SIDES.x, BOUNDS_SIDES.y, BOUNDS_SIDES.z, "or_greater"
 	) var geometry_tube_sides: int = 8
 @export_range(1.0, 64.0, 1.0, "or_greater") var geometry_tube_segments: int = 16
 @export var geometry_tube_caps_enabled: bool = true

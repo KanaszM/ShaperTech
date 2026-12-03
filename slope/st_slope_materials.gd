@@ -3,7 +3,7 @@
 class_name STSlopeMaterials extends Resource
 
 #region Constants
-const NAME: String = "STSlopeMaterials"
+const NAME: StringName = &"STSlopeMaterials"
 #endregion
 
 #region Exports / Constants (Slope)

@@ -3,7 +3,7 @@
 class_name STPolygonMaterials extends Resource
 
 #region Constants
-const NAME: String = "STPolygonMaterials"
+const NAME: StringName = &"STPolygonMaterials"
 #endregion
 
 #region Exports / Constants (Top)

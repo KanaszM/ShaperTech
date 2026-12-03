@@ -3,7 +3,7 @@
 class_name STContainer extends Node2D
 
 #region Constants
-const NAME: String = "STContainer"
+const NAME: StringName = &"STContainer"
 #endregion
 
 #region Exports
@@ -13,9 +13,24 @@ const NAME: String = "STContainer"
 
 @export_group("Pivot", "pivot_")
 @export var pivot_shared_node: Node3D
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STContainer]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Node2D", STContainer
+		) as Array[STContainer]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STContainer]:
+	return get_all_nodes().filter(
+		func(node: STContainer) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	STUtilsNodes.build_children(self, pivot_shared_node)
 	
@@ -25,6 +40,8 @@ func build() -> void:
 
 #region Private Methods
 func _ready() -> void:
+	add_to_group(NAME)
+	
 	if build_on_ready:
 		build()
 

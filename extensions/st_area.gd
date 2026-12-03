@@ -3,7 +3,7 @@
 class_name STArea extends Area3D
 
 #region Constants
-const NAME: String = "STArea"
+const NAME: StringName = &"STArea"
 #endregion
 
 #region Exports

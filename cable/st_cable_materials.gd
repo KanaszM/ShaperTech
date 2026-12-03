@@ -3,7 +3,7 @@
 class_name STCableMaterials extends Resource
 
 #region Constants
-const NAME: String = "STCableMaterials"
+const NAME: StringName = &"STCableMaterials"
 #endregion
 
 #region Exports / Constants (Cable)

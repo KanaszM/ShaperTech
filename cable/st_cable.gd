@@ -3,10 +3,7 @@
 class_name STCable extends Line2D
 
 #region Constants
-const NAME: String = "STCable"
-const WIND_SHADER_PATH: String = (
-	"res://modules/ShaperTech/resources/shaders/st_cable_wind.gdshader"
-	)
+const NAME: StringName = &"STCable"
 #endregion
 
 #region Exports
@@ -21,6 +18,9 @@ const WIND_SHADER_PATH: String = (
 @export_group("Pivot", "pivot_")
 @export var pivot_enabled: bool = false
 @export var pivot_external: Node3D
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Private Variables
@@ -44,6 +44,18 @@ var _sides: int
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STCable]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Line2D", STCable
+		) as Array[STCable]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STCable]:
+	return get_all_nodes().filter(
+		func(node: STCable) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	#region Reset
 	_array_mesh = null
@@ -68,10 +80,6 @@ func build() -> void:
 	#endregion
 
 
-func get_centerline_points() -> PackedVector3Array:
-	return _centerline
-
-
 func get_collision() -> StaticBody3D:
 	return STUtilsNodes.get_collision(_mesh)
 
@@ -82,6 +90,10 @@ func get_collision_shape() -> CollisionShape3D:
 
 func get_pivot() -> Node3D:
 	return pivot_external if pivot_external != null else _pivot
+
+
+func get_centerline_points() -> PackedVector3Array:
+	return _centerline
 #endregion
 
 #region Private Methods
@@ -95,6 +107,7 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
+	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 
@@ -116,11 +129,13 @@ func _update_parent() -> void:
 
 func _update_nodes() -> void:
 	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
-	_mesh = STUtilsNodes.update_mesh_node(self, get_pivot() if get_pivot() != null else _parent, _mesh)
+	_mesh = STUtilsNodes.update_mesh_node(
+		self, get_pivot() if get_pivot() != null else _parent, _mesh
+		)
 
 
 func _update_geometry() -> void:
-	if points.size() != ShaperTech.CABLE_POINT_COUNT:
+	if points.size() != STCableData.POINT_COUNT:
 		return
 	
 	if data.geometry_scale <= 0.0:
@@ -141,8 +156,8 @@ func _update_geometry() -> void:
 	var point_0: Vector2 = (point_origin + rotation_transform * points[0]) / data.geometry_scale
 	var point_1: Vector2 = (point_origin + rotation_transform * points[1]) / data.geometry_scale
 	
-	_segments = maxi(ShaperTech.MIN_CURVE_SEGMENTS, data.geometry_tube_segments)
-	_sides = maxi(ShaperTech.MIN_CABLE_SIDES, data.geometry_tube_sides)
+	_segments = maxi(1, data.geometry_tube_segments)
+	_sides = maxi(STCableData.BOUNDS_SIDES.x, data.geometry_tube_sides)
 	
 	var accumulated_distance: float = 0.0
 	
@@ -197,10 +212,6 @@ func _update_tube() -> void:
 	var circumference: float = TAU * radius
 	var total_length: float = _centerline_distances[-1]
 	
-	# The cross-section frame uses a single fixed horizontal axis along the whole
-	# span instead of a per-sample tangent frame. This avoids twist artifacts and
-	# degeneracy on a perfectly vertical cable, and is visually indistinguishable
-	# from a proper frame for a tube this thin relative to its length.
 	var horizontal: Vector2 = Vector2(
 		_centerline[-1].x - _centerline[0].x, _centerline[-1].z - _centerline[0].z
 		)
@@ -216,7 +227,9 @@ func _update_tube() -> void:
 	
 	_surface_tool.clear()
 	_surface_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(cable_material, cable_modulate))
+	_surface_tool.set_material(
+		STUtilsMaterials.get_modulated_material(cable_material, cable_modulate)
+		)
 	_surface_tool.set_color(cable_modulate)
 	
 	for segment_idx: int in _segments:
@@ -241,20 +254,44 @@ func _update_tube() -> void:
 			var vertex_d: Vector3 = center_0 + offset_1
 			
 			var uv_a: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(u0, v0), Vector2.ZERO, total_length, circumference,
-				cable_tile_horizontal, cable_tile_vertical, cable_texture_direction, cable_rotation
+				Vector2(u0, v0),
+				Vector2.ZERO,
+				total_length,
+				circumference,
+				cable_tile_horizontal,
+				cable_tile_vertical,
+				cable_texture_direction,
+				cable_rotation
 				)
 			var uv_b: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(u1, v0), Vector2.ZERO, total_length, circumference,
-				cable_tile_horizontal, cable_tile_vertical, cable_texture_direction, cable_rotation
+				Vector2(u1, v0),
+				Vector2.ZERO,
+				total_length,
+				circumference,
+				cable_tile_horizontal,
+				cable_tile_vertical,
+				cable_texture_direction,
+				cable_rotation
 				)
 			var uv_c: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(u1, v1), Vector2.ZERO, total_length, circumference,
-				cable_tile_horizontal, cable_tile_vertical, cable_texture_direction, cable_rotation
+				Vector2(u1, v1),
+				Vector2.ZERO,
+				total_length,
+				circumference,
+				cable_tile_horizontal,
+				cable_tile_vertical,
+				cable_texture_direction,
+				cable_rotation
 				)
 			var uv_d: Vector2 = STUtilsMaterials.get_rotated_uv(
-				Vector2(u0, v1), Vector2.ZERO, total_length, circumference,
-				cable_tile_horizontal, cable_tile_vertical, cable_texture_direction, cable_rotation
+				Vector2(u0, v1),
+				Vector2.ZERO,
+				total_length,
+				circumference,
+				cable_tile_horizontal,
+				cable_tile_vertical,
+				cable_texture_direction,
+				cable_rotation
 				)
 			
 			STUtilsMesh.add_quad(
@@ -265,7 +302,10 @@ func _update_tube() -> void:
 				uv_d, vertex_d,
 				cable_reverse_faces,
 				cable_modulate,
-				sway_aux_0, sway_aux_0, sway_aux_1, sway_aux_1,
+				sway_aux_0,
+				sway_aux_0,
+				sway_aux_1,
+				sway_aux_1,
 				)
 	
 	if data.geometry_tube_caps_enabled:
@@ -275,11 +315,25 @@ func _update_tube() -> void:
 
 
 func _update_caps(
-	side_axis: Vector3, up_axis: Vector3, reverse_faces: bool, modulate: Color
+	side_axis: Vector3, up_axis: Vector3, reverse_faces: bool, cap_modulate: Color
 	) -> void:
-		_add_cap(_centerline[0], _sway_weights[0], side_axis, up_axis, true, reverse_faces, modulate)
 		_add_cap(
-			_centerline[-1], _sway_weights[-1], side_axis, up_axis, false, reverse_faces, modulate
+			_centerline[0],
+			_sway_weights[0],
+			side_axis,
+			up_axis,
+			true,
+			reverse_faces,
+			cap_modulate
+			)
+		_add_cap(
+			_centerline[-1],
+			_sway_weights[-1],
+			side_axis,
+			up_axis,
+			false,
+			reverse_faces,
+			cap_modulate
 			)
 
 
@@ -290,7 +344,7 @@ func _add_cap(
 	up_axis: Vector3,
 	at_start: bool,
 	reverse_faces: bool,
-	modulate: Color,
+	cap_modulate: Color,
 	) -> void:
 		var sway_aux: Vector2 = Vector2(sway_weight, 0.0)
 		var cap_uv_center: Vector2 = Vector2(0.5, 0.5)
@@ -300,8 +354,8 @@ func _add_cap(
 			var angle_1: float = TAU * float(side_idx + 1) / float(_sides)
 			var offset_0: Vector3 = side_axis * cos(angle_0) + up_axis * sin(angle_0)
 			var offset_1: Vector3 = side_axis * cos(angle_1) + up_axis * sin(angle_1)
-			var uv_0: Vector2 = Vector2(cos(angle_0), sin(angle_0)) * 0.5 + cap_uv_center
-			var uv_1: Vector2 = Vector2(cos(angle_1), sin(angle_1)) * 0.5 + cap_uv_center
+			var uv_0: Vector2 = Vector2(cos(angle_0), sin(angle_0)) / 2.0 + cap_uv_center
+			var uv_1: Vector2 = Vector2(cos(angle_1), sin(angle_1)) / 2.0 + cap_uv_center
 			
 			STUtilsMesh.add_triangle(
 				_surface_tool,
@@ -309,15 +363,17 @@ func _add_cap(
 				uv_0, center + offset_0,
 				uv_1, center + offset_1,
 				reverse_faces != at_start,
-				modulate,
-				sway_aux, sway_aux, sway_aux,
+				cap_modulate,
+				sway_aux,
+				sway_aux,
+				sway_aux,
 				)
 
 
 func _get_wind_material(base_material: Material) -> ShaderMaterial:
 	if not is_instance_valid(_wind_material):
 		_wind_material = ShaderMaterial.new()
-		_wind_material.shader = load(WIND_SHADER_PATH) as Shader
+		_wind_material.shader = ShaperTech.SHADER_CABLE_WIND
 	
 	var albedo_texture: Texture2D = STUtilsMaterials.get_blend_fallback_texture()
 	var albedo_color: Color = Color.WHITE
@@ -338,12 +394,24 @@ func _get_wind_material(base_material: Material) -> ShaderMaterial:
 	else:
 		wind_direction = wind_direction.normalized()
 	
-	_wind_material.set_shader_parameter("st_cable_albedo_texture", albedo_texture)
-	_wind_material.set_shader_parameter("st_cable_albedo_color", albedo_color)
-	_wind_material.set_shader_parameter("st_cable_wind_direction", wind_direction)
-	_wind_material.set_shader_parameter("st_cable_wind_strength", data.geometry_wind_strength)
-	_wind_material.set_shader_parameter("st_cable_wind_speed", data.geometry_wind_speed)
-	_wind_material.set_shader_parameter("st_cable_wind_turbulence", data.geometry_wind_turbulence)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_ALBEDO_TEXTURE, albedo_texture
+		)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_ALBEDO_COLOR, albedo_color
+		)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_WIND_DIRECTION, wind_direction
+		)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_WIND_STRENGTH, data.geometry_wind_strength
+		)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_WIND_SPEED, data.geometry_wind_speed
+		)
+	_wind_material.set_shader_parameter(
+		ShaperTech.SHADER_PARAM_CABLE_WIND_TURBULENCE, data.geometry_wind_turbulence
+		)
 	
 	return _wind_material
 

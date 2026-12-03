@@ -9,10 +9,10 @@ static var _blend_fallback_texture: ImageTexture
 static func get_material(type: ShaperTech.MaterialType, material: Material) -> Material:
 	match type:
 		ShaperTech.MaterialType.SOLID:
-			return ShaperTech.DEFAULT_MATERIAL_SOLID if material == null else material
+			return ShaperTech.MATERIAL_DEFAULT_SOLID if material == null else material
 		
 		ShaperTech.MaterialType.TRANSPARENT:
-			return ShaperTech.DEFAULT_MATERIAL_TRANSPARENT
+			return ShaperTech.MATERIAL_DEFAULT_TRANSPARENT
 	
 	return null
 
@@ -40,7 +40,7 @@ static func get_polygon_reverse_faces(
 		if mode != ShaperTech.MaterialReverseFacesMode.AUTOMATIC:
 			return get_reverse_faces(mode)
 		
-		if indices.size() < ShaperTech.TRIANGLE_INDEX_COUNT:
+		if indices.size() < ShaperTech.COUNT_TRIANGLE_INDEX:
 			return false
 		
 		var p0: Vector2 = points[indices[0]]

@@ -3,7 +3,7 @@
 class_name STTrigger extends Polygon2D
 
 #region Constants
-const NAME: String = "STTrigger"
+const NAME: StringName = &"STTrigger"
 #endregion
 
 #region Exports
@@ -71,6 +71,9 @@ const NAME: String = "STTrigger"
 	) var preset_blob_detail: int
 @export var preset_blob_noise_frequency: float = 1.0
 @export var preset_blob_seed: int
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Private Variables
@@ -90,6 +93,18 @@ var _rotation_transform: Transform2D
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STTrigger]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Polygon2D", STTrigger
+		) as Array[STTrigger]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STTrigger]:
+	return get_all_nodes().filter(
+		func(node: STTrigger) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	#region Reset
 	_hull_points.clear()
@@ -124,6 +139,7 @@ func get_pivot() -> Node3D:
 
 #region Private Methods
 func _ready() -> void:
+	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 
@@ -142,7 +158,9 @@ func _update_parent() -> void:
 
 func _update_nodes() -> void:
 	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
-	_area = STUtilsNodes.update_area_node(self, get_pivot() if get_pivot() != null else _parent, _area)
+	_area = STUtilsNodes.update_area_node(
+		self, get_pivot() if get_pivot() != null else _parent, _area
+		)
 
 
 func _update_geometry_and_tools() -> void:
@@ -205,8 +223,8 @@ func _get_indicator_mesh() -> ArrayMesh:
 		surface_tool.add_vertex(top_b)
 		surface_tool.add_vertex(top_a)
 	
-	if not cap_indices.is_empty() and cap_indices.size() % ShaperTech.TRIANGLE_INDEX_COUNT == 0:
-		for cap_point_index: int in range(0, cap_indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
+	if not cap_indices.is_empty() and cap_indices.size() % ShaperTech.COUNT_TRIANGLE_INDEX == 0:
+		for cap_point_index: int in range(0, cap_indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
 			var i0: int = cap_indices[cap_point_index]
 			var i1: int = cap_indices[cap_point_index + 1]
 			var i2: int = cap_indices[cap_point_index + 2]
@@ -229,8 +247,7 @@ func _get_indicator_material() -> StandardMaterial3D:
 	indicator_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	indicator_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	indicator_material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	indicator_material.no_depth_test = true
-	indicator_material.albedo_color = ShaperTech.TRIGGER_INDICATOR_COLOR
+	indicator_material.albedo_color = STTriggerData.INDICATOR_COLOR
 	
 	return indicator_material
 

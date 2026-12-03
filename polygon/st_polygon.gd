@@ -3,7 +3,7 @@
 class_name STPolygon extends Polygon2D
 
 #region Constants
-const NAME: String = "STPolygon"
+const NAME: StringName = &"STPolygon"
 #endregion
 
 #region Exports
@@ -91,6 +91,9 @@ const NAME: String = "STPolygon"
 	) var preset_blob_detail: int
 @export var preset_blob_noise_frequency: float = 1.0
 @export var preset_blob_seed: int
+
+@export_group("ID", "id_")
+@export var id_index: int
 #endregion
 
 #region Private Variables
@@ -115,6 +118,18 @@ var _rotation_transform: Transform2D
 #endregion
 
 #region Public Methods
+static func get_all_nodes() -> Array[STPolygon]:
+	return Array(
+		STUtilsNodes.get_nodes_in_group(NAME), TYPE_OBJECT, &"Polygon2D", STPolygon
+		) as Array[STPolygon]
+
+
+static func get_all_nodes_by_index(index: int) -> Array[STPolygon]:
+	return get_all_nodes().filter(
+		func(node: STPolygon) -> bool: return node.id_index == index
+		)
+
+
 func build() -> void:
 	#region Reset
 	_array_mesh = null
@@ -170,6 +185,7 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
+	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()
 	_update_resources()
 
@@ -191,7 +207,9 @@ func _update_parent() -> void:
 
 func _update_nodes() -> void:
 	_pivot = STUtilsNodes.update_pivot_parent(self, _parent, pivot_enabled, pivot_external, _pivot)
-	_mesh = STUtilsNodes.update_mesh_node(self, get_pivot() if get_pivot() != null else _parent, _mesh)
+	_mesh = STUtilsNodes.update_mesh_node(
+		self, get_pivot() if get_pivot() != null else _parent, _mesh
+		)
 
 
 func _update_geometry_and_tools() -> void:
@@ -235,7 +253,7 @@ func _update_geometry_and_tools() -> void:
 	
 	_indices = Geometry2D.triangulate_polygon(_points)
 	
-	if _indices.is_empty() or _indices.size() % ShaperTech.TRIANGLE_INDEX_COUNT != 0:
+	if _indices.is_empty() or _indices.size() % ShaperTech.COUNT_TRIANGLE_INDEX != 0:
 		return
 	
 	_array_mesh = ArrayMesh.new()
@@ -280,7 +298,7 @@ func _update_top() -> void:
 	_surface_tool.set_material(STUtilsMaterials.get_modulated_material(top_material, top_modulate))
 	_surface_tool.set_color(top_modulate)
 	
-	for point_idx: int in range(0, _indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
+	for point_idx: int in range(0, _indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
 		var i0: int = _indices[point_idx]
 		var i1: int = _indices[point_idx + 1]
 		var i2: int = _indices[point_idx + 2]
@@ -386,7 +404,7 @@ func _update_bottom() -> void:
 		)
 	_surface_tool.set_color(bottom_modulate)
 	
-	for point_idx: int in range(0, _indices.size(), ShaperTech.TRIANGLE_INDEX_COUNT):
+	for point_idx: int in range(0, _indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
 		var i0: int = _indices[point_idx]
 		var i1: int = _indices[point_idx + 1]
 		var i2: int = _indices[point_idx + 2]

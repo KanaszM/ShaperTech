@@ -3,7 +3,10 @@
 class_name STTerrainData extends Resource
 
 #region Constants
-const NAME: String = "STTerrainData"
+const NAME: StringName = &"STTerrainData"
+
+const MAX_BLEND_LAYERS: int = 8
+const BOUNDS_GRID_RESOLUTION: Vector3i = Vector3i(1, 256, 1)
 #endregion
 
 #region Exports
@@ -13,16 +16,24 @@ const NAME: String = "STTerrainData"
 @export var geometry_position_offset: Vector3
 @export var geometry_sync_visibility: bool = true
 @export_range(
-	ShaperTech.MIN_GEOMETRY_SCALE, ShaperTech.MAX_GEOMETRY_SCALE, ShaperTech.MIN_GEOMETRY_SCALE,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
 @export_group("Grid", "grid_")
 @export_range(
-	ShaperTech.MIN_GRID_RESOLUTION, ShaperTech.MAX_GRID_RESOLUTION, 1, "or_greater"
+	BOUNDS_GRID_RESOLUTION.x,
+	BOUNDS_GRID_RESOLUTION.y,
+	BOUNDS_GRID_RESOLUTION.z,
+	"or_greater"
 	) var grid_resolution_x: int = 32
 @export_range(
-	ShaperTech.MIN_GRID_RESOLUTION, ShaperTech.MAX_GRID_RESOLUTION, 1, "or_greater"
+	BOUNDS_GRID_RESOLUTION.x,
+	BOUNDS_GRID_RESOLUTION.y,
+	BOUNDS_GRID_RESOLUTION.z,
+	"or_greater"
 	) var grid_resolution_z: int = 32
 
 @export_group("Collision", "collision_")
