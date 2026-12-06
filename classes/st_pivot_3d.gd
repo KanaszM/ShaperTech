@@ -1,4 +1,4 @@
-@icon("resources/icons/st_pivot_3d.svg")
+@icon("../resources/icons/st_ico_pivot_3d.svg")
 @tool
 class_name STPivot3D extends Node3D
 

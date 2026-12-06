@@ -1,4 +1,4 @@
-@icon("resources/icons/st_anchor_3d.svg")
+@icon("../resources/icons/st_ico_anchor_3d.svg")
 @tool
 class_name STAnchor3D extends Node3D
 
@@ -8,10 +8,11 @@ const NAME: StringName = &"STAnchor3D"
 
 #region Exports
 @export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
+@export var height_offset: float
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
@@ -42,7 +43,7 @@ func build() -> void:
 	
 	position = Vector3(
 		origin.x / geometry_scale,
-		STUtilsHierarchy.get_container_height_offset(self),
+		height_offset + STUtilsHierarchy.get_container_height_offset(self),
 		origin.y / geometry_scale,
 		)
 	rotation.y = -STUtilsHierarchy.get_container_rotation(self)

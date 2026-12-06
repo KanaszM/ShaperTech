@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_polygon.svg")
+@icon("../resources/icons/st_ico_polygon.svg")
 @tool
 class_name STPolygon extends Polygon2D
 
@@ -98,6 +98,7 @@ const NAME: StringName = &"STPolygon"
 
 #region Private Variables
 var _is_editor: bool
+var _is_initialized: bool
 
 var _parent: Node
 var _parent_origin: Vector2
@@ -143,6 +144,17 @@ func build() -> void:
 	_points_size = 0
 	_rotation_offset = 0.0
 	_rotation_transform = Transform2D.IDENTITY
+	#endregion
+	
+	#region Init
+	if not _is_initialized:
+		if color == Color.WHITE:
+			color = STPolygonData.DEFAULT_EDITOR_COLOR
+		
+		texture = ShaperTech.TEXTURE_DEFAULT
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		_is_initialized = true
 	#endregion
 	
 	#region Updates

@@ -1,4 +1,4 @@
-@icon("resources/icons/st_marker.svg")
+@icon("../resources/icons/st_ico_marker.svg")
 @tool
 class_name STMarker extends Node2D
 
@@ -34,7 +34,7 @@ const COLOR_HEIGHT: Color = Color("d4dcfc")
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

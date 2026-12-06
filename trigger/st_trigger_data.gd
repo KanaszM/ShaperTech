@@ -1,11 +1,11 @@
-@icon("../resources/icons/st_trigger_data.svg")
+@icon("../resources/icons/st_ico_trigger_data.svg")
 @tool
 class_name STTriggerData extends Resource
 
 #region Constants
 const NAME: StringName = &"STTriggerData"
 
-const INDICATOR_COLOR: Color = Color("8eefda", 0.25)
+const INDICATOR_COLOR: Color = Color("8eefda", 0.05)
 #endregion
 
 #region Exports
@@ -17,7 +17,7 @@ const INDICATOR_COLOR: Color = Color("8eefda", 0.25)
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

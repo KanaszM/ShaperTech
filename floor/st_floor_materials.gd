@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_floor_materials.svg")
+@icon("../resources/icons/st_ico_floor_materials.svg")
 @tool
 class_name STFloorMaterials extends Resource
 

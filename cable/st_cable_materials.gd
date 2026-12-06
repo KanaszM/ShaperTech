@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_cable_materials.svg")
+@icon("../resources/icons/st_ico_cable_materials.svg")
 @tool
 class_name STCableMaterials extends Resource
 

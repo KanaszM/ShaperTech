@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_trigger.svg")
+@icon("../resources/icons/st_ico_trigger.svg")
 @tool
 class_name STTrigger extends Polygon2D
 
@@ -138,6 +138,15 @@ func get_pivot() -> Node3D:
 #endregion
 
 #region Private Methods
+func _notification(what: int) -> void:
+	if _indicator == null or data == null:
+		return
+	
+	match what:
+		NOTIFICATION_VISIBILITY_CHANGED:
+			_indicator.visible = is_visible_in_tree()
+
+
 func _ready() -> void:
 	add_to_group(NAME)
 	_is_editor = Engine.is_editor_hint()

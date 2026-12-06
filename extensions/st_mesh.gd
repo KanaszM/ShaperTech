@@ -1,4 +1,4 @@
-@icon("resources/icons/st_mesh.svg")
+@icon("../resources/icons/st_ico_mesh.svg")
 @tool
 class_name STMesh extends MeshInstance3D
 

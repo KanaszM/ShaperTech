@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_slope.svg")
+@icon("../resources/icons/st_ico_slope.svg")
 @tool
 class_name STSlope extends Line2D
 

@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_polygon_materials.svg")
+@icon("../resources/icons/st_ico_polygon_materials.svg")
 @tool
 class_name STPolygonMaterials extends Resource
 

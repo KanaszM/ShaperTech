@@ -1,9 +1,11 @@
-@icon("../resources/icons/st_polygon_data.svg")
+@icon("../resources/icons/st_ico_polygon_data.svg")
 @tool
 class_name STPolygonData extends Resource
 
 #region Constants
 const NAME: StringName = &"STPolygonData"
+
+const DEFAULT_EDITOR_COLOR: Color = Color("0c5d7a")
 #endregion
 
 #region Exports
@@ -16,7 +18,7 @@ const NAME: StringName = &"STPolygonData"
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

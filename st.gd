@@ -1,4 +1,4 @@
-@icon("resources/icons/st_ico.svg")
+@icon("../resources/icons/st_ico.svg")
 class_name ShaperTech
 
 #region Enums
@@ -60,6 +60,8 @@ const MATERIAL_DEFAULT_TRANSPARENT: StandardMaterial3D = preload("uid://c6ukoruh
 
 const SHADER_CABLE_WIND: Shader = preload("uid://mdp4hee7vn2h")
 const SHADER_TERRAIN_BLEND: Shader = preload("uid://c7iwr2pkrvj87")
+
+const TEXTURE_DEFAULT: CompressedTexture2D = preload("uid://ojrf1d72n456")
 #endregion
 
 #region Constants (Shader Parameters)

@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_wall_data.svg")
+@icon("../resources/icons/st_ico_wall_data.svg")
 @tool
 class_name STWallData extends Resource
 
@@ -22,7 +22,7 @@ const MIN_POINTS: int = 2
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

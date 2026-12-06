@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_terrain_materials.svg")
+@icon("../resources/icons/st_ico_terrain_materials.svg")
 @tool
 class_name STTerrainMaterials extends Resource
 
@@ -10,7 +10,9 @@ const NAME: StringName = &"STTerrainMaterials"
 @export_group("Top", "top_")
 @export var top_type: ShaperTech.MaterialType
 @export var top_material: Material
-@export var top_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode
+@export var top_reverse_faces_mode: ShaperTech.MaterialReverseFacesMode = (
+	ShaperTech.MaterialReverseFacesMode.ENABLED
+	)
 @export var top_tile_horizontal: bool = true
 @export var top_tile_vertical: bool = true
 @export var top_texture_direction: Vector2 = Vector2.RIGHT

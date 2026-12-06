@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_wall.svg")
+@icon("../resources/icons/st_ico_wall.svg")
 @tool
 class_name STWall extends Line2D
 

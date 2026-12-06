@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_terrain_blend_layer.svg")
+@icon("../resources/icons/st_ico_terrain_blend_layer.svg")
 @tool
 class_name STTerrainBlendLayer extends Resource
 

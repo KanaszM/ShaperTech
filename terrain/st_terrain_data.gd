@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_terrain_data.svg")
+@icon("../resources/icons/st_ico_terrain_data.svg")
 @tool
 class_name STTerrainData extends Resource
 
@@ -18,7 +18,7 @@ const BOUNDS_GRID_RESOLUTION: Vector3i = Vector3i(1, 256, 1)
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_slope_data.svg")
+@icon("../resources/icons/st_ico_slope_data.svg")
 @tool
 class_name STSlopeData extends Resource
 
@@ -22,7 +22,7 @@ const BOUNDS_CORNER_RATIO: Vector2 = Vector2(0.0, 1.0)
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_cable_data.svg")
+@icon("../resources/icons/st_ico_cable_data.svg")
 @tool
 class_name STCableData extends Resource
 
@@ -21,7 +21,7 @@ const BOUNDS_SIDES: Vector3i = Vector3i(3, 32, 1)
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 

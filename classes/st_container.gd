@@ -1,4 +1,4 @@
-@icon("resources/icons/st_container.svg")
+@icon("../resources/icons/st_ico_container.svg")
 @tool
 class_name STContainer extends Node2D
 

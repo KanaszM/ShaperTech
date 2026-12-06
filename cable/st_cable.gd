@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_cable.svg")
+@icon("../resources/icons/st_ico_cable.svg")
 @tool
 class_name STCable extends Line2D
 

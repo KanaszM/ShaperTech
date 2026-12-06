@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_slope_materials.svg")
+@icon("../resources/icons/st_ico_slope_materials.svg")
 @tool
 class_name STSlopeMaterials extends Resource
 

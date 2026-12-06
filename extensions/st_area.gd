@@ -1,4 +1,4 @@
-@icon("resources/icons/st_area.svg")
+@icon("../resources/icons/st_ico_area.svg")
 @tool
 class_name STArea extends Area3D
 

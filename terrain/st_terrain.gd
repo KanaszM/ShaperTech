@@ -1,4 +1,4 @@
-@icon("../resources/icons/st_terrain.svg")
+@icon("../resources/icons/st_ico_terrain.svg")
 @tool
 class_name STTerrain extends Sprite2D
 

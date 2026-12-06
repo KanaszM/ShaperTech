@@ -1,9 +1,11 @@
-@icon("../resources/icons/st_floor_data.svg")
+@icon("../resources/icons/st_ico_floor_data.svg")
 @tool
 class_name STFloorData extends Resource
 
 #region Constants
 const NAME: StringName = &"STFloorData"
+
+const DEFAULT_EDITOR_COLOR: Color = Color("0c5d7a")
 #endregion
 
 #region Exports
@@ -15,7 +17,7 @@ const NAME: StringName = &"STFloorData"
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
-	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
+	ShaperTech.BOUNDS_GEOMETRY_SCALE.z,
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
