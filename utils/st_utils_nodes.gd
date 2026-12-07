@@ -172,62 +172,109 @@ static func update_area_shape(
 		add_generated_node(collision_shape, area)
 
 
-static func build_children(origin: Node, pivot_node: Node3D) -> void:
-	for child: Node in origin.get_children():
-		if child is STCable:
-			if pivot_node != null:
-				(child as STCable).pivot_external = pivot_node
+static func build_children(
+	origin: Node,
+	pivot_shared_node: Node3D,
+	parent_custom_node: Node,
+	parent_sync_position: bool = true
+	) -> void:
+		for child: Node in origin.get_children():
+			if child is STCable:
+				var shaper := child as STCable
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
 			
-			(child as STCable).build()
-		
-		elif child is STAnchor3D:
-			(child as STAnchor3D).build()
-		
-		elif child is STContainer:
-			(child as STContainer).build()
-			continue
-		
-		elif child is STMarker:
-			(child as STMarker).build()
-		
-		elif child is STPivot3D:
-			(child as STPivot3D).build()
-		
-		elif child is STFloor:
-			if pivot_node != null:
-				(child as STFloor).pivot_external = pivot_node
+			elif child is STAnchor3D:
+				(child as STAnchor3D).build()
 			
-			(child as STFloor).build()
-		
-		if child is STPolygon:
-			if pivot_node != null:
-				(child as STPolygon).pivot_external = pivot_node
+			elif child is STContainer:
+				(child as STContainer).build()
+				continue
 			
-			(child as STPolygon).build()
-		
-		elif child is STSlope:
-			if pivot_node != null:
-				(child as STSlope).pivot_external = pivot_node
+			elif child is STMarker:
+				(child as STMarker).build()
 			
-			(child as STSlope).build()
-		
-		elif child is STTerrain:
-			if pivot_node != null:
-				(child as STTerrain).pivot_external = pivot_node
+			elif child is STPivot3D:
+				(child as STPivot3D).build()
 			
-			(child as STTerrain).build()
-		
-		elif child is STTrigger:
-			if pivot_node != null:
-				(child as STTrigger).pivot_external = pivot_node
+			elif child is STFloor:
+				var shaper := child as STFloor
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
 			
-			(child as STTrigger).build()
-		
-		elif child is STWall:
-			if pivot_node != null:
-				(child as STWall).pivot_external = pivot_node
+			if child is STPolygon:
+				var shaper := child as STPolygon
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
 			
-			(child as STWall).build()
-		
-		build_children(child, pivot_node)
+			elif child is STSlope:
+				var shaper := child as STSlope
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
+			
+			elif child is STTerrain:
+				var shaper := child as STTerrain
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
+			
+			elif child is STTrigger:
+				var shaper := child as STTrigger
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
+			
+			elif child is STWall:
+				var shaper := child as STWall
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
+			
+			build_children(child, pivot_shared_node, parent_custom_node, parent_sync_position)
 #endregion

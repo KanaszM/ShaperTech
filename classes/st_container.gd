@@ -14,6 +14,10 @@ const NAME: StringName = &"STContainer"
 @export_group("Pivot", "pivot_")
 @export var pivot_shared_node: Node3D
 
+@export_group("Parent", "parent_")
+@export var parent_custom_node: Node
+@export var parent_sync_position: bool = true
+
 @export_group("ID", "id_")
 @export var id_index: int
 #endregion
@@ -32,7 +36,7 @@ static func get_all_nodes_by_index(index: int) -> Array[STContainer]:
 
 
 func build() -> void:
-	STUtilsNodes.build_children(self, pivot_shared_node)
+	STUtilsNodes.build_children(self, pivot_shared_node, parent_custom_node, parent_sync_position)
 	
 	if not Engine.is_editor_hint():
 		modulate = Color.TRANSPARENT
