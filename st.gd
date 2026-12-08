@@ -55,13 +55,17 @@ const ICON_TOOL_SUBDIVIDE: String = "Curve2D"
 #endregion
 
 #region Constants (Resources)
-const MATERIAL_DEFAULT_SOLID: StandardMaterial3D = preload("uid://vde58ckktsu5")
-const MATERIAL_DEFAULT_TRANSPARENT: StandardMaterial3D = preload("uid://c6ukoruhpitps")
+const MATERIAL_DEFAULT_SOLID: StandardMaterial3D = preload(
+	"resources/materials/st_mat_default_solid.tres"
+	)
+const MATERIAL_DEFAULT_TRANSPARENT: StandardMaterial3D = preload(
+	"resources/materials/st_mat_default_transparent.tres"
+	)
 
-const SHADER_CABLE_WIND: Shader = preload("uid://mdp4hee7vn2h")
-const SHADER_TERRAIN_BLEND: Shader = preload("uid://c7iwr2pkrvj87")
+const SHADER_CABLE_WIND: Shader = preload("resources/shaders/st_shd_cable_wind.gdshader")
+const SHADER_TERRAIN_BLEND: Shader = preload("resources/shaders/st_shd_terrain_blend.gdshader")
 
-const TEXTURE_DEFAULT: CompressedTexture2D = preload("uid://ojrf1d72n456")
+const TEXTURE_DEFAULT: CompressedTexture2D = preload("resources/textures/st_txt_default.png")
 #endregion
 
 #region Constants (Shader Parameters)

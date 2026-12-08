@@ -12,6 +12,29 @@ void vertex() {
 	v_elevation = UV2.x;
 }
 
+// Samples st_blend_textures via constant indices only, since GLSL 1.30+ forbids
+// indexing a sampler array with a non-constant expression (fails to compile on
+// Mesa/AMD-Intel Linux drivers even though NVIDIA/Windows tolerates it).
+vec3 sample_blend_texture(int index, vec2 uv) {
+	if (index == 0) {
+		return texture(st_blend_textures[0], uv).rgb;
+	} else if (index == 1) {
+		return texture(st_blend_textures[1], uv).rgb;
+	} else if (index == 2) {
+		return texture(st_blend_textures[2], uv).rgb;
+	} else if (index == 3) {
+		return texture(st_blend_textures[3], uv).rgb;
+	} else if (index == 4) {
+		return texture(st_blend_textures[4], uv).rgb;
+	} else if (index == 5) {
+		return texture(st_blend_textures[5], uv).rgb;
+	} else if (index == 6) {
+		return texture(st_blend_textures[6], uv).rgb;
+	}
+	
+	return texture(st_blend_textures[7], uv).rgb;
+}
+
 void fragment() {
 	float weights[8];
 	float weight_sum = 0.0;
@@ -31,7 +54,7 @@ void fragment() {
 	vec3 blended = vec3(0.0);
 
 	for (int i = 0; i < st_blend_layer_count; i++) {
-		blended += texture(st_blend_textures[i], UV * st_blend_tile_scales[i]).rgb
+		blended += sample_blend_texture(i, UV * st_blend_tile_scales[i])
 			* (weights[i] / weight_sum);
 	}
 
