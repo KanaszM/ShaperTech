@@ -9,7 +9,7 @@ const NAME: StringName = &"STContainer"
 #region Exports
 @export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var height_offset: float
-@export var build_on_ready: bool = true
+@export var build_on_editor_ready: bool = true
 
 @export_group("Pivot", "pivot_")
 @export var pivot_shared_node: Node3D
@@ -20,6 +20,10 @@ const NAME: StringName = &"STContainer"
 
 @export_group("ID", "id_")
 @export var id_index: int
+#endregion
+
+#region Private Variables
+var _is_editor: bool
 #endregion
 
 #region Public Methods
@@ -38,15 +42,16 @@ static func get_all_nodes_by_index(index: int) -> Array[STContainer]:
 func build() -> void:
 	STUtilsNodes.build_children(self, pivot_shared_node, parent_custom_node, parent_sync_position)
 	
-	if not Engine.is_editor_hint():
+	if not _is_editor:
 		modulate = Color.TRANSPARENT
 #endregion
 
 #region Private Methods
 func _ready() -> void:
 	add_to_group(NAME)
+	_is_editor = Engine.is_editor_hint()
 	
-	if build_on_ready:
+	if _is_editor and build_on_editor_ready:
 		build()
 
 

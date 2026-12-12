@@ -76,6 +76,14 @@ const NAME: StringName = &"STTrigger"
 @export var id_index: int
 #endregion
 
+#region Public Variables
+var callback_body_entered: Callable
+var callback_body_exited: Callable
+
+var callback_area_entered: Callable
+var callback_area_exited: Callable
+#endregion
+
 #region Private Variables
 var _is_editor: bool
 
@@ -122,6 +130,7 @@ func build() -> void:
 	_update_indicator()
 	_update_area()
 	_update_collision()
+	_update_callbacks()
 	#endregion
 
 
@@ -277,6 +286,24 @@ func _update_collision() -> void:
 		data.collision_mask,
 		_hull_points,
 		)
+
+
+func _update_callbacks() -> void:
+	if callback_body_entered.is_valid():
+		if not _area.body_entered.is_connected(callback_body_entered):
+			_area.body_entered.connect(callback_body_entered)
+	
+	if callback_body_exited.is_valid():
+		if not _area.body_exited.is_connected(callback_body_exited):
+			_area.body_exited.connect(callback_body_exited)
+	
+	if callback_area_entered.is_valid():
+		if not _area.area_entered.is_connected(callback_area_entered):
+			_area.area_entered.connect(callback_area_entered)
+	
+	if callback_area_exited.is_valid():
+		if not _area.area_exited.is_connected(callback_area_exited):
+			_area.area_exited.connect(callback_area_exited)
 
 
 func _execute_tool_offset(mode: bool) -> void:
