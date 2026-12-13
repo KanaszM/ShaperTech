@@ -49,7 +49,7 @@ static func update_collision(
 	enabled: bool,
 	layer_value: int,
 	mask_value: int,
-	surface_profile: STSurfaceProfile = null
+	surface_profile: STSurfaceProfile = null,
 	) -> void:
 		if not is_instance_valid(origin):
 			return

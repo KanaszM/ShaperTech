@@ -638,7 +638,7 @@ func _update_collision() -> void:
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,
 		data.collision_mask,
-		data.surface_profile,
+		materials.surface_profile,
 		)
 
 

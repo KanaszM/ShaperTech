@@ -6,6 +6,11 @@ class_name STPolygonMaterials extends Resource
 const NAME: StringName = &"STPolygonMaterials"
 #endregion
 
+#region Exports (Surface)
+@export_group("Surface", "surface_")
+@export var surface_profile: STSurfaceProfile
+#endregion
+
 #region Exports / Constants (Top)
 @export_group("Top", "top_")
 @export var top_type: ShaperTech.MaterialType

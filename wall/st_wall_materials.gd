@@ -6,6 +6,11 @@ class_name STWallMaterials extends Resource
 const NAME: StringName = &"STWallMaterials"
 #endregion
 
+#region Exports (Surface)
+@export_group("Surface", "surface_")
+@export var surface_profile: STSurfaceProfile
+#endregion
+
 #region Exports / Constants (Front)
 @export_group("Front", "front_")
 @export var front_type: ShaperTech.MaterialType

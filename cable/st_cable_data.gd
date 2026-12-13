@@ -40,9 +40,6 @@ const BOUNDS_SIDES: Vector3i = Vector3i(3, 32, 1)
 @export_range(0.0, 1.0, 0.001) var geometry_wind_turbulence: float = 0.35
 @export var geometry_wind_direction: Vector3 = Vector3.RIGHT
 
-@export_group("Surface", "surface_")
-@export var surface_profile: STSurfaceProfile
-
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool
 @export var collision_enabled_in_editor: bool

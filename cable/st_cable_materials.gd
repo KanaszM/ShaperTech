@@ -6,6 +6,11 @@ class_name STCableMaterials extends Resource
 const NAME: StringName = &"STCableMaterials"
 #endregion
 
+#region Exports (Surface)
+@export_group("Surface", "surface_")
+@export var surface_profile: STSurfaceProfile
+#endregion
+
 #region Exports / Constants (Cable)
 @export_group("Cable", "cable_")
 @export var cable_type: ShaperTech.MaterialType

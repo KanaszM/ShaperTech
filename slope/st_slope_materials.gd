@@ -6,6 +6,11 @@ class_name STSlopeMaterials extends Resource
 const NAME: StringName = &"STSlopeMaterials"
 #endregion
 
+#region Exports (Surface)
+@export_group("Surface", "surface_")
+@export var surface_profile: STSurfaceProfile
+#endregion
+
 #region Exports / Constants (Slope)
 @export_group("Slope", "slope_")
 @export var slope_top_enabled: bool = true

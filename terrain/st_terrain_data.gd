@@ -36,9 +36,6 @@ const BOUNDS_GRID_RESOLUTION: Vector3i = Vector3i(1, 256, 1)
 	"or_greater"
 	) var grid_resolution_z: int = 32
 
-@export_group("Surface", "surface_")
-@export var surface_profile: STSurfaceProfile
-
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool

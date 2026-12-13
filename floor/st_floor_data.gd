@@ -21,9 +21,6 @@ const DEFAULT_EDITOR_COLOR: Color = Color("0c5d7a")
 	"or_greater"
 	) var geometry_scale: float = ShaperTech.DEFAULT_GEOMETRY_SCALE
 
-@export_group("Surface", "surface_")
-@export var surface_profile: STSurfaceProfile
-
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool

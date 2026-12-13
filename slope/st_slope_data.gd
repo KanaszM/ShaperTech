@@ -35,9 +35,6 @@ const BOUNDS_CORNER_RATIO: Vector2 = Vector2(0.0, 1.0)
 @export_range(0.0, 1.0, 0.001) var geometry_corner_left: float
 @export_range(0.0, 1.0, 0.001) var geometry_corner_right: float
 
-@export_group("Surface", "surface_")
-@export var surface_profile: STSurfaceProfile
-
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool

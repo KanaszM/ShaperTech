@@ -9,3 +9,8 @@ const NAME: StringName = &"STSurfaceProfile"
 #region Exports
 @export var surface_id: StringName
 #endregion
+
+#region Private Methods
+func _to_string() -> String:
+	return "%s(surface_id: %s)" % [NAME, surface_id]
+#endregion

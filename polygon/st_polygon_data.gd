@@ -28,9 +28,6 @@ const DEFAULT_EDITOR_COLOR: Color = Color("0c5d7a")
 @export_range(-10.0, 10.0, 0.001, "or_greater", "or_less") var geometry_skew_bottom_x: float
 @export_range(-10.0, 10.0, 0.001, "or_greater", "or_less") var geometry_skew_bottom_y: float
 
-@export_group("Surface", "surface_")
-@export var surface_profile: STSurfaceProfile
-
 @export_group("Collision", "collision_")
 @export var collision_enabled: bool = true
 @export var collision_enabled_in_editor: bool
