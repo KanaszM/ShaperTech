@@ -20,19 +20,19 @@ static func add_generated_node(origin: Node, parent: Node) -> void:
 	parent.add_child(origin)
 
 
-static func get_collision(origin: MeshInstance3D) -> StaticBody3D:
+static func get_collision(origin: MeshInstance3D) -> STStaticBody:
 	if not is_instance_valid(origin):
 		return null
 	
 	for child: Node in origin.get_children():
-		if child is StaticBody3D:
-			return child as StaticBody3D
+		if child is STStaticBody:
+			return child as STStaticBody
 	
 	return null
 
 
 static func get_collision_shape(origin: MeshInstance3D) -> CollisionShape3D:
-	var collision_body: StaticBody3D = get_collision(origin)
+	var collision_body: STStaticBody = get_collision(origin)
 	
 	if not is_instance_valid(collision_body):
 		return null
@@ -45,33 +45,42 @@ static func get_collision_shape(origin: MeshInstance3D) -> CollisionShape3D:
 
 
 static func update_collision(
-	origin: MeshInstance3D, enabled: bool, layer_value: int, mask_value: int
+	origin: MeshInstance3D,
+	enabled: bool,
+	layer_value: int,
+	mask_value: int,
+	surface_profile: STSurfaceProfile = null
 	) -> void:
 		if not is_instance_valid(origin):
 			return
 		
 		for child: Node in origin.get_children():
-			if child is StaticBody3D:
+			if child is STStaticBody:
 				origin.remove_child(child)
 				child.queue_free()
 		
 		if not enabled or origin.mesh == null or origin.mesh.get_surface_count() == 0:
 			return
 		
-		var collision_body: StaticBody3D = StaticBody3D.new()
+		var collision_body: STStaticBody = STStaticBody.new()
 		var collision_shape: CollisionShape3D = CollisionShape3D.new()
 		
 		collision_shape.shape = origin.mesh.create_trimesh_shape()
+		collision_body.origin = origin
+		collision_body.surface_profile = surface_profile
 		collision_body.add_child(collision_shape)
+		
 		add_generated_collision_node(collision_body, origin)
 		
 		for child: Node in origin.get_children():
-			if child is StaticBody3D:
-				(child as StaticBody3D).collision_layer = layer_value
-				(child as StaticBody3D).collision_mask = mask_value
+			if child is STStaticBody:
+				var body := child as STStaticBody
+				
+				body.collision_layer = layer_value
+				body.collision_mask = mask_value
 
 
-static func add_generated_collision_node(collision_body: StaticBody3D, parent: Node) -> void:
+static func add_generated_collision_node(collision_body: STStaticBody, parent: Node) -> void:
 	if (
 		not is_instance_valid(collision_body) or not is_instance_valid(parent)
 		or collision_body.is_queued_for_deletion() or parent.is_queued_for_deletion()

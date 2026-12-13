@@ -105,7 +105,7 @@ func get_polygon_border() -> PackedVector2Array:
 	return _polygon_border
 
 
-func get_collision() -> StaticBody3D:
+func get_collision() -> STStaticBody:
 	return STUtilsNodes.get_collision(_mesh)
 
 
@@ -816,6 +816,7 @@ func _update_collision() -> void:
 		data.collision_enabled and (not _is_editor or data.collision_enabled_in_editor),
 		data.collision_layer,
 		data.collision_mask,
+		data.surface_profile,
 		)
 
 
