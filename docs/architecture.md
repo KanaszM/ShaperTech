@@ -25,12 +25,14 @@ For normal editor usage, start with [Getting started](getting-started.md).
 | `STWall` | `Line2D` | Polyline surface generation |
 | `STTerrain` | `Sprite2D` | Heightmap grid generation from a noise or image texture |
 | `STCable` | `Line2D` | Two-point sagging tube generation with optional GPU wind-sway shading |
+| `STClutter` | `Polygon2D` | Randomized 3D node scattering across a drawn polygon area, with optional raycast snapping |
 | `STPolygonData` | `Resource` | Polygon geometry and collision settings |
 | `STFloorData` | `Resource` | Floor geometry and collision settings |
 | `STSlopeData` | `Resource` | Slope geometry, curve, corners, and collision settings |
 | `STWallData` | `Resource` | Wall geometry, skew, and collision settings |
 | `STTerrainData` | `Resource` | Terrain starting height, height scale, grid resolution, and collision settings |
 | `STCableData` | `Resource` | Cable geometry (independent per-point heights, sag), tube, wind, and collision settings (collision disabled by default) |
+| `STClutterData` | `Resource` | Clutter fill packs, min/max count, margin, seed, and snap settings; no height, no Materials resource |
 | `STPolygonMaterials` | `Resource` | Top, Bottom, Sides settings and override resolution |
 | `STFloorMaterials` | `Resource` | Top, Bottom settings and override resolution |
 | `STSlopeMaterials` | `Resource` | Slope, Sides, Back, Bottom settings and visibility flags |
@@ -114,6 +116,11 @@ class directly (for example `STUtilsMaterials.get_uv(...)`,
 | `STUtilsPolygon` | `utils/st_utils_polygon.gd` | `get_triangle_area`, `get_triangle_point`, `get_random_polygon_point`, `get_offsetted_polygon`, `get_flipped_polygon`, `get_merged_polygon`, `get_clipped_polygon` |
 | `STUtilsPresets` | `utils/st_utils_presets.gd` | `get_circle_points`, `get_rectangle_points`, `get_torus_points` |
 
+`get_triangle_point` and `get_random_polygon_point` accept an optional
+trailing `rng: RandomNumberGenerator` argument. When omitted, they fall back
+to the global random functions; `STClutter` passes its own seeded instance for
+reproducible fills.
+
 Generated node helpers look for matching `shaper` references under the selected
 parent when the cached reference is invalid. Generated mesh and collision nodes
 (`StaticBody3D` and `CollisionShape3D`) are added as immediate children and are
@@ -126,8 +133,8 @@ deleted.
 
 ## Animation pivots
 
-`STWall`, `STFloor`, `STPolygon`, `STSlope`, `STTrigger`, `STTerrain`, and
-`STCable` each expose an opt-in `Pivot` export group (`pivot_enabled`,
+`STWall`, `STFloor`, `STPolygon`, `STSlope`, `STTrigger`, `STTerrain`,
+`STCable`, and `STClutter` each expose an opt-in `Pivot` export group (`pivot_enabled`,
 `pivot_external`) and a `get_pivot()` getter.
 When `pivot_external` is assigned, generated output is parented under that node
 instead of the shaper's own resolved parent; otherwise, when `pivot_enabled` is

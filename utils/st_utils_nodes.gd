@@ -273,6 +273,18 @@ static func build_children(
 				
 				shaper.build()
 			
+			elif child is STClutter:
+				var shaper := child as STClutter
+				
+				if pivot_shared_node != null:
+					shaper.pivot_external = pivot_shared_node
+				
+				if parent_custom_node != null:
+					shaper.parent_custom_node = parent_custom_node
+					shaper.parent_sync_position = parent_sync_position
+				
+				shaper.build()
+			
 			elif child is STWall:
 				var shaper := child as STWall
 				

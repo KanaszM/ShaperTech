@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- Added `STClutter`, a new `Polygon2D`-based shaper that scatters instances
+  of one or more `PackedScene` references at randomized positions inside the
+  drawn polygon, instead of building a single mesh. Adds `STClutterData`
+  (distance only, no height; fill packs, min/max count, margin, seed; snap
+  mode, randomness chance, max detection range, collision mask, align to
+  normal) with no Materials resource. Adds `ShaperTech.SnapMode` (`DISABLED`,
+  `BOTTOM`, `TOP`, `BOTH`) and `MIN_FILL_COUNT`/`MAX_FILL_COUNT` constants.
+  `STUtilsPolygon.get_triangle_point()`/`get_random_polygon_point()` now
+  accept an optional seeded `RandomNumberGenerator` so fills are
+  reproducible. `STUtilsNodes.build_children()` now also dispatches to and
+  pivot-cascades into `STClutter`. See [Clutter](clutter.md).
 - Added `STCable`, a new `Line2D`-based shaper that sweeps a round tube along
   a sagging centerline between exactly two points, with independent
   per-point heights (`geometry_height_start`/`geometry_height_end`) rather

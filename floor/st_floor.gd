@@ -460,6 +460,7 @@ func _apply_preset() -> void:
 				preset_circle_angle_from,
 				preset_circle_detail
 				)
+		
 		ShaperTech.PresetType.RECTANGLE:
 			points = STUtilsPresets.get_rectangle_points(
 				preset_center_point,
@@ -467,6 +468,7 @@ func _apply_preset() -> void:
 				preset_rectangle_corner_radius,
 				preset_rectangle_corner_segments
 				)
+		
 		ShaperTech.PresetType.TORUS:
 			points = STUtilsPresets.get_torus_points(
 				preset_center_point,
@@ -474,6 +476,7 @@ func _apply_preset() -> void:
 				preset_torus_thickness, 
 				preset_torus_detail
 				)
+		
 		ShaperTech.PresetType.BLOB:
 			points = STUtilsPresets.get_blob_points(
 				preset_center_point,

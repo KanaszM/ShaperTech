@@ -6,36 +6,45 @@ static func get_triangle_area(p0: Vector2, p1: Vector2, p2: Vector2) -> float:
 	return absf((p2 - p0).cross(p1 - p0)) / 2.0
 
 
-static func get_triangle_point(p0: Vector2, p1: Vector2, p2: Vector2) -> Vector2:
-	return p0 + sqrt(randf()) * (-p0 + p1 + randf() * (p2 - p1))
+static func get_triangle_point(
+	p0: Vector2, p1: Vector2, p2: Vector2, rng: RandomNumberGenerator = null
+	) -> Vector2:
+		var random_a: float = rng.randf() if rng != null else randf()
+		var random_b: float = rng.randf() if rng != null else randf()
+		
+		return p0 + sqrt(random_a) * (-p0 + p1 + random_b * (p2 - p1))
 
 
-static func get_random_polygon_point(points: PackedVector2Array) -> Vector2:
-	var indices: PackedInt32Array = Geometry2D.triangulate_polygon(points)
-	var areas: PackedFloat64Array
-	var total_area: float = 0.0
-	
-	for triangle_idx: int in range(0, indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
-		total_area += get_triangle_area(
-			points[indices[triangle_idx]],
-			points[indices[triangle_idx + 1]],
-			points[indices[triangle_idx + 2]]
+static func get_random_polygon_point(
+	points: PackedVector2Array, rng: RandomNumberGenerator = null
+	) -> Vector2:
+		var indices: PackedInt32Array = Geometry2D.triangulate_polygon(points)
+		var areas: PackedFloat64Array
+		var total_area: float = 0.0
+		
+		for triangle_idx: int in range(0, indices.size(), ShaperTech.COUNT_TRIANGLE_INDEX):
+			total_area += get_triangle_area(
+				points[indices[triangle_idx]],
+				points[indices[triangle_idx + 1]],
+				points[indices[triangle_idx + 2]]
+				)
+			areas.append(total_area)
+		
+		if total_area <= 0.0:
+			return Vector2.ZERO
+		
+		var sample: float = rng.randf() if rng != null else randf()
+		var triangle: int = (
+			mini(areas.bsearch(sample * total_area), areas.size() - 1)
+			* ShaperTech.COUNT_TRIANGLE_INDEX
 			)
-		areas.append(total_area)
-	
-	if total_area <= 0.0:
-		return Vector2.ZERO
-	
-	var triangle: int = (
-		mini(areas.bsearch(randf() * total_area), areas.size() - 1)
-		* ShaperTech.COUNT_TRIANGLE_INDEX
-		)
-	
-	return get_triangle_point(
-		points[indices[triangle]],
-		points[indices[triangle + 1]],
-		points[indices[triangle + 2]]
-		)
+		
+		return get_triangle_point(
+			points[indices[triangle]],
+			points[indices[triangle + 1]],
+			points[indices[triangle + 2]],
+			rng
+			)
 
 
 static func get_offsetted_polygon(
