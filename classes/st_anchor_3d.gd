@@ -9,6 +9,7 @@ const NAME: StringName = &"STAnchor3D"
 #region Exports
 @export_tool_button("Build", ShaperTech.ICON_TOOL_BUILD) var tool_call_build: Callable = build
 @export var height_offset: float
+@export var position_offset: Vector3
 @export_range(
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.x,
 	ShaperTech.BOUNDS_GEOMETRY_SCALE.y,
@@ -45,7 +46,7 @@ func build() -> void:
 		origin.x / geometry_scale,
 		height_offset + STUtilsHierarchy.get_container_height_offset(self),
 		origin.y / geometry_scale,
-		)
+		) + position_offset
 	rotation.y = -STUtilsHierarchy.get_container_rotation(self)
 	visible = ancestor.is_visible_in_tree()
 #endregion
