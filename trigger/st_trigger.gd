@@ -274,7 +274,7 @@ func _update_area() -> void:
 	_area.position.y = (
 		data.geometry_distance
 		+ data.geometry_position_offset.y
-		+ STUtilsHierarchy.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_mesh_height_offset(self, _parent)
 		)
 
 

@@ -179,7 +179,7 @@ func _update_geometry() -> void:
 	var base_height: float = (
 		data.geometry_starting_height
 		+ data.geometry_position_offset.y
-		+ STUtilsHierarchy.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_mesh_height_offset(self, _parent)
 		)
 	
 	for j: int in rows:

@@ -49,6 +49,7 @@ func build() -> void:
 		) + position_offset
 	rotation.y = -STUtilsHierarchy.get_container_rotation(self)
 	visible = ancestor.is_visible_in_tree()
+	STUtilsNodes.build_children(self, null, null, true)
 #endregion
 
 #region Private Methods

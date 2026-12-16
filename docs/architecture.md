@@ -109,7 +109,7 @@ class directly (for example `STUtilsMaterials.get_uv(...)`,
 
 | Class | File | Methods |
 | --- | --- | --- |
-| `STUtilsHierarchy` | `utils/st_utils_hierarchy.gd` | `has_container_ancestor`, `get_container_height_offset`, `get_container_modulate`, `get_container_rotation`, `get_parent_origin`, `get_node2d_ancestor` |
+| `STUtilsHierarchy` | `utils/st_utils_hierarchy.gd` | `has_container_ancestor`, `get_container_height_offset`, `get_mesh_height_offset`, `get_container_modulate`, `get_container_rotation`, `get_parent_origin`, `get_node2d_ancestor` |
 | `STUtilsNodes` | `utils/st_utils_nodes.gd` | `add_generated_node`, `add_generated_collision_node`, `update_mesh_node`, `update_collision`, `get_collision`, `get_collision_shape`, `build_children` |
 | `STUtilsMaterials` | `utils/st_utils_materials.gd` | `get_material`, `get_modulated_material`, `get_reverse_faces`, `get_polygon_reverse_faces`, `get_uv`, `get_rotated_uv`, `rotate_uv` |
 | `STUtilsMesh` | `utils/st_utils_mesh.gd` | `add_triangle`, `add_quad`, `finish_surface` |

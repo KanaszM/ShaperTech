@@ -27,6 +27,10 @@ static func get_container_height_offset(origin: Node) -> float:
 	return height_offset
 
 
+static func get_mesh_height_offset(origin: Node, parent: Node) -> float:
+	return 0.0 if parent is Node3D else get_container_height_offset(origin)
+
+
 static func get_container_modulate(origin: Node) -> Color:
 	var modulate: Color = Color.WHITE
 	var ancestor: Node = origin.get_parent()

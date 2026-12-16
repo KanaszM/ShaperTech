@@ -202,7 +202,7 @@ func _update_fill() -> void:
 	var reference_height: float = (
 		data.geometry_distance
 		+ data.geometry_position_offset.y
-		+ STUtilsHierarchy.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_mesh_height_offset(self, _parent)
 		)
 	
 	_rng.seed = data.fill_seed

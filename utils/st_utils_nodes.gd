@@ -202,6 +202,7 @@ static func build_children(
 			
 			elif child is STAnchor3D:
 				(child as STAnchor3D).build()
+				continue
 			
 			elif child is STContainer:
 				(child as STContainer).build()

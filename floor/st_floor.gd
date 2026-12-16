@@ -423,7 +423,7 @@ func _update_mesh() -> void:
 	_mesh.position.y = (
 		data.geometry_distance
 		+ data.geometry_position_offset.y
-		+ STUtilsHierarchy.get_container_height_offset(self)
+		+ STUtilsHierarchy.get_mesh_height_offset(self, _parent)
 		)
 	_mesh.visible = is_visible_in_tree() if data.geometry_sync_visibility else true
 
