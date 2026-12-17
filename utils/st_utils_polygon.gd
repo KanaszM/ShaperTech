@@ -88,13 +88,25 @@ static func get_flipped_polygon(
 		return result
 
 
-static func get_polygon_centroid(points: PackedVector2Array) -> Vector2:
+static func get_polygon_centroid_2d(points: PackedVector2Array) -> Vector2:
 	var centroid: Vector2 = Vector2.ZERO
 	
 	if points.is_empty():
 		return centroid
 	
 	for point: Vector2 in points:
+		centroid += point
+	
+	return centroid / points.size()
+
+
+static func get_polygon_centroid_3d(points: PackedVector3Array) -> Vector3:
+	var centroid: Vector3 = Vector3.ZERO
+	
+	if points.is_empty():
+		return centroid
+	
+	for point: Vector3 in points:
 		centroid += point
 	
 	return centroid / points.size()
@@ -117,7 +129,7 @@ static func get_vertex_normal(points: PackedVector2Array, index: int) -> Vector2
 	
 	normal = normal.normalized()
 	
-	if normal.dot(points[index] - get_polygon_centroid(points)) < 0.0:
+	if normal.dot(points[index] - get_polygon_centroid_2d(points)) < 0.0:
 		normal = -normal
 	
 	return normal

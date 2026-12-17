@@ -176,8 +176,12 @@ static func update_area_shape(
 		var collision_shape: CollisionShape3D = CollisionShape3D.new()
 		var convex_shape: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
 		
+		area._collision_shape = collision_shape
+		area._convex_shape = convex_shape
+		
 		convex_shape.points = hull_points
 		collision_shape.shape = convex_shape
+		
 		add_generated_node(collision_shape, area)
 
 
