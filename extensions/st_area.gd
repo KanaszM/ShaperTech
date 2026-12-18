@@ -12,6 +12,7 @@ const NAME: StringName = &"STArea"
 
 #region Private Methods
 var _collision_shape: CollisionShape3D
+
 var _convex_shape: ConvexPolygonShape3D
 var _convex_shape_centroid: Vector3
 var _convex_shape_centroid_is_calculated: bool
@@ -53,7 +54,9 @@ func get_convex_shape_centroid() -> Vector3:
 	if _convex_shape_centroid_is_calculated:
 		return _convex_shape_centroid
 	
-	_convex_shape_centroid = STUtilsPolygon.get_polygon_centroid_3d(get_convex_shape().points)
+	_convex_shape_centroid = (
+		global_transform * STUtilsPolygon.get_polygon_centroid_3d(get_convex_shape().points)
+		)
 	_convex_shape_centroid_is_calculated = true
 	
 	return _convex_shape_centroid
