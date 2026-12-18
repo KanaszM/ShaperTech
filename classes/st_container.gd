@@ -41,9 +41,6 @@ static func get_all_nodes_by_index(index: int) -> Array[STContainer]:
 
 func build() -> void:
 	STUtilsNodes.build_children(self, pivot_shared_node, parent_custom_node, parent_sync_position)
-	
-	if not _is_editor:
-		modulate = Color.TRANSPARENT
 #endregion
 
 #region Private Methods

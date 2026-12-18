@@ -191,6 +191,11 @@ static func build_children(
 	parent_custom_node: Node,
 	parent_sync_position: bool = true
 	) -> void:
+		var is_editor: bool = Engine.is_editor_hint()
+		var func_hide_shaper: Callable = func(shaper: CanvasItem) -> void:
+			if not is_editor:
+				shaper.self_modulate = Color.TRANSPARENT
+		
 		for child: Node in origin.get_children():
 			if child is STCable:
 				var shaper := child as STCable
@@ -202,21 +207,32 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STAnchor3D:
-				(child as STAnchor3D).build()
+				var shaper := child as STAnchor3D
+				
+				shaper.build()
 				continue
 			
 			elif child is STContainer:
-				(child as STContainer).build()
+				var shaper := child as STContainer
+				
+				func_hide_shaper.call(shaper)
+				shaper.build()
 				continue
 			
 			elif child is STMarker:
-				(child as STMarker).build()
+				var shaper := child as STMarker
+				
+				func_hide_shaper.call(shaper)
+				shaper.build()
 			
 			elif child is STPivot3D:
-				(child as STPivot3D).build()
+				var shaper := child as STPivot3D
+				
+				shaper.build()
 			
 			elif child is STFloor:
 				var shaper := child as STFloor
@@ -228,6 +244,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			if child is STPolygon:
@@ -240,6 +257,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STSlope:
@@ -252,6 +270,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STTerrain:
@@ -264,6 +283,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STTrigger:
@@ -276,6 +296,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STClutter:
@@ -288,6 +309,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			elif child is STWall:
@@ -300,6 +322,7 @@ static func build_children(
 					shaper.parent_custom_node = parent_custom_node
 					shaper.parent_sync_position = parent_sync_position
 				
+				func_hide_shaper.call(shaper)
 				shaper.build()
 			
 			build_children(child, pivot_shared_node, parent_custom_node, parent_sync_position)
